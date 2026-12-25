@@ -1,0 +1,25 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+# third-party material: get it from the source instead
+/paper/
+/ref/
+/kaggle/resnet18-weights/
+
+# run-specific files (kernel lists, old waiters, raw logs, working notes)
+/kaggle/wave*.txt
+/kaggle/wait_pull[0-9].sh
+/kaggle/status.sh
+/lmloop/wait_*.log
+/results/**/*.log
+/STATE.md
+
+# report: backups and build products other than the PDF
+/baocao/main_truoc_khi_*.tex
+/baocao/main_ban_luu_*.pdf
+/baocao/main_khung_goc.tex
+/baocao/*.aux
+/baocao/*.log
+/baocao/*.out
+/baocao/*.toc

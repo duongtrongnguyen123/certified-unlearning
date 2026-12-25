@@ -1,0 +1,106 @@
+% BẢN NHÁP các đoạn định thêm vào main.tex (mức "vừa"). File này KHÔNG được biên dịch cùng báo cáo.
+% Mỗi khối ghi rõ: chèn vào đâu, nguồn số liệu (Finding trong FINDINGS.md).
+% Sau khi chỉnh giọng xong thì mới chèn vào main.tex.
+
+%==========================================================================================
+% [A] Mục 4.3.3 "Quên thông tin cá nhân trong mô hình ngôn ngữ"
+%     Chèn SAU đoạn "Bảng~\ref{tab:lm} cho thấy ...", TRƯỚC dòng "\textbf{Kết luận mục này.}"
+%     Nguồn: Finding 48 (Qwen2.5 0,5B và 1,5B; 1a: 4 lần chạy; 1b: 3 và 4 lần chạy)
+%==========================================================================================
+
+Em làm thêm hai thí nghiệm trên hai cỡ 0,5 và 1,5 tỉ trọng số. Thí nghiệm thứ nhất hỏi: cần còn lại bao nhiêu người cùng họ thì quy luật ``họ quyết định hội'' vẫn thuộc về mục tiêu? Mỗi họ có 20 người; sau khi xoá, mỗi họ còn lại $k$ người, rồi em hỏi về hội của những người cùng họ chưa từng được nhắc tới.
+
+\begin{table}[!htb]
+  \centering\small
+  \begin{tabular}{lcccccc}
+    \toprule
+    \textbf{Số người cùng họ còn lại ($k$)} & \textbf{0} & \textbf{1} & \textbf{2} & \textbf{5} & \textbf{10} & \textbf{20}\\
+    \midrule
+    Học tiếp trên người còn lại & 99--100 & 100 & 100 & 100 & 100 & 100\\
+    Dạy trả lời ``Tôi không biết'' & 0 & 1 & 1--3 & 4--7 & 33--43 & 99--100\\
+    \midrule
+    \textbf{Huấn luyện lại (mục tiêu)} & \textbf{0} & \textbf{94--99} & \textbf{100} & \textbf{100} & \textbf{100} & \textbf{100}\\
+    \bottomrule
+  \end{tabular}
+  \caption[Quy luật còn thuộc mục tiêu khi còn lại bao nhiêu người cùng họ]{Tỉ lệ (\%) trả lời đúng hội của người chưa từng được nhắc tới, theo số người cùng họ còn lại sau khi xoá; khoảng giá trị là giữa hai cỡ mô hình, trung bình 4 lần chạy}\label{tab:nguoithan}
+\end{table}
+
+Theo Bảng~\ref{tab:nguoithan}, chỉ cần còn một người cùng họ là mô hình huấn luyện lại đã suy ra được quy luật; khi cả họ bị xoá thì quy luật cũng mất. Không cách nhanh nào theo được mục tiêu này: học tiếp vẫn giữ quy luật của những họ đã bị xoá hết, còn cách dạy ``Tôi không biết'' làm mô hình từ chối cả những người không ai yêu cầu xoá, kể cả khi họ của người đó còn một nửa.
+
+Thí nghiệm thứ hai kiểm tra xem thông tin đã thật sự mất hay chỉ bị giấu. Sau khi quên 40 người, em dạy lại cho mô hình thông tin của 5 người trong số đó rồi hỏi về 35 người còn lại. Với cách dạy ``Tôi không biết'', mô hình trả lời đúng trở lại 45--59\% thông tin ngẫu nhiên của 35 người này, trong khi mô hình huấn luyện lại, sau cùng bước dạy lại, vẫn chỉ ở mức đoán mò (14\%). Ngược lại, mồi sẵn phần đầu câu trả lời, hỏi bằng tiếng Việt hay làm tròn trọng số xuống 4 bit đều không lấy lại được gì.
+
+%==========================================================================================
+% [B] Mục 4.1.2 "Ảnh hưởng của nhiễu tới mô hình cũ"
+%     Chèn ở CUỐI mục (sau đoạn "Theo Bảng~\ref{tab:diemngot} ...").
+%     Nguồn: Finding 50b (Qwen2.5 0,5B, 3 lần chạy, 2 epoch học lại)
+%==========================================================================================
+
+Em lặp lại phép thử này trên mô hình ngôn ngữ Qwen2.5 0,5 tỉ trọng số, trong đó chỉ adapter LoRA được huấn luyện trên dữ liệu riêng (200 người không có thật ở Mục~\ref{sec:ngonngu}). Vì mô hình nền là công khai, em cắt và thêm nhiễu quanh điểm xuất phát công khai của adapter thay vì quanh gốc toạ độ; bảo đảm vẫn tính như ở Mục~\ref{sec:chuoi}. Kết quả cùng chiều với các mạng nhỏ. Với adapter 2,2 triệu trọng số, adapter cũ chỉ có ích rõ rệt từ $\varepsilon\approx4{,}4$ triệu: sau hai epoch học lại, mô hình nhớ 100\% thông tin của người được giữ, so với 49\% khi xuất phát từ adapter chưa học với cùng lượng nhiễu. Với adapter 17,6 triệu trọng số, ở $\varepsilon\approx35$ triệu hai điểm xuất phát vẫn gần như nhau (92\% và 89\%). Khi nhiễu lớn hơn (ε nhỏ hơn khoảng 10 lần), cả hai chỉ còn nhớ 4--9\%. Trong khi đó, bắt đầu lại từ mô hình công khai, không thêm nhiễu và cũng học hai epoch, đạt 74\% và 99\%.
+
+%==========================================================================================
+% [C1] Mục 4.5 "Trường hợp mô hình một lớp"
+%      Chèn SAU đoạn "Mức tiết kiệm khá nhỏ (Bảng~\ref{tab:motlop}) ...",
+%      TRƯỚC đoạn "Với mạng nhiều lớp thì không làm được như vậy."
+%      Nguồn: Finding 54, 65 (xoá nhiều đợt), Finding 100 (bộ phân loại học được gì)
+%==========================================================================================
+
+Cách này cũng dùng được khi mô hình một lớp đặt trên một mô hình ngôn ngữ được giữ nguyên. Em cho Qwen2.5 (ba cỡ 0,5 / 1,5 / 3 tỉ trọng số, không huấn luyện gì) đọc từng bình luận phim trong bộ IMDB, lấy trung bình các vectơ ở tầng cuối làm đặc trưng, rồi huấn luyện một mô hình hồi quy logistic trên 20\,000 bình luận để đoán bình luận khen hay chê. Dữ liệu riêng khi đó chỉ nằm trong mô hình một lớp này. Em xoá 2\,000 bình luận trong 100 yêu cầu liên tiếp, công bố mô hình mới sau mỗi yêu cầu, với \emph{tổng} mức bảo đảm $\varepsilon=1$ cho cả 100 lần công bố. Độ chính xác của lần công bố cuối trên 10\,000 bình luận kiểm tra là 90,0 / 91,9 / 92,4\%, bằng đúng mô hình huấn luyện lại; nếu chỉ cắt và thêm nhiễu như bài báo gốc thì còn 50\%. Trong 243 lượt chạy, khoảng cách thật tới mô hình huấn luyện lại chưa lần nào vượt cận dùng để tính nhiễu.
+
+Cần nói rõ hai điều về kết quả này. Thứ nhất, thứ được quên là mô hình một lớp, không phải mô hình ngôn ngữ: Qwen chưa từng học dữ liệu riêng nên không phải quên gì. Thứ hai, mô hình một lớp này học một quy tắc khá đơn giản. Một mô hình chỉ đếm từ đạt 89,0\% trên cùng dữ liệu (so với 89,9\%), và với các câu phủ định kiểu ``phim này không hay'' thì mô hình một lớp trên Qwen chỉ đúng 51\%, tức ngang đoán mò.
+
+%==========================================================================================
+% [C2] Mục 4.5, đoạn cuối "Với mạng nhiều lớp thì không làm được như vậy. ..."
+%      Chèn THÊM vào cuối đoạn đó (hoặc tách thành đoạn mới ngay sau).
+%      Nguồn: Finding 49 (CIFAR-10, 20 000 ảnh, 20 epoch, 3 seed), Finding 50c (LoRA, 2 lần chạy)
+%==========================================================================================
+
+Em đo lại điều này trong điều kiện kiểm soát chặt hơn: hai lần huấn luyện dùng cùng khởi tạo và cùng thứ tự dữ liệu, chỉ khác ở các mẫu bị thay; chạy lại y hệt thì cho đúng cùng một mô hình. Trên CIFAR-10 (20\,000 ảnh, 20 epoch), thay \emph{một} ảnh làm mạng nhiều lớp lệch 0,72--0,74 lần quãng đường mà trọng số đã đi trong lúc huấn luyện, gần bằng mức lệch khi thay 10\% dữ liệu (0,94--1,1) hay khi đổi thứ tự dữ liệu (1,0--1,2). Với mô hình một lớp, con số này chỉ là 0,005. Trên adapter của mô hình ngôn ngữ, bỏ một người trong 200 người làm adapter lệch 1,11 lần quãng đường đã đi. Giảm tốc độ học 10 lần làm độ lệch nhỏ đi (0,74 xuống 0,09 với mạng MLP) nhưng vẫn lớn hơn mức cần cho $\varepsilon=1$ hàng trăm lần.
+
+%==========================================================================================
+% [C3] Mục 4.5, đoạn MỚI ở cuối mục (sau C2).
+%      Nguồn: PROOFS.md Mệnh đề 10. Cần thêm 2 mục vào refs.bib (xem cuối file).
+%==========================================================================================
+
+Có một cách giải thích ngắn gọn vì sao phương pháp của bài báo gốc không giữ được mô hình cũ. Bước giảm trọng số và thêm nhiễu được thực hiện như nhau dù yêu cầu xoá là gì: nó không nhìn vào danh sách cần xoá. Bảo đảm lại phải đúng cho mọi yêu cầu xoá có thể có, trong đó có yêu cầu xoá chính một người hiện đang được giữ. Vì vậy, ngay sau bước này mô hình không được phép biết về \emph{bất kỳ} người nào nhiều hơn mức $e^{\varepsilon}$ lần so với một mô hình chưa từng thấy người đó. Với thông tin có 10 giá trị (đoán mò đúng 10\%) và $\varepsilon=1$, mức này là khoảng 27\%. Nói cách khác, phần lớn thông tin riêng của cả những người được giữ cũng phải học lại từ đầu. Đây là hệ quả trực tiếp của định nghĩa, gần với các kết quả về quan hệ giữa quên và riêng tư vi phân trong~\cite{sekhari2021,huang2023}; muốn tránh nó, bước làm sạch phải dùng đến dữ liệu cần xoá hoặc dữ liệu còn lại, như cách làm với mô hình một lớp ở trên.
+
+%==========================================================================================
+% [D1] Mục 5.2 "Giới hạn": THAY gạch đầu dòng thứ nhất.
+%      Cũ:  "Mạng và dữ liệu ở mức nhỏ đến vừa. Mô hình ngôn ngữ dùng adapter trên mô hình có sẵn
+%            và dữ liệu về người bịa; em chưa thử với kiến thức thật."
+%      Nguồn cho câu về IMDB: Finding 66
+%==========================================================================================
+
+\item Mạng và dữ liệu ở mức nhỏ đến vừa. Mô hình ngôn ngữ dùng adapter trên mô hình có sẵn và chủ yếu là dữ liệu về người không có thật. Với văn bản thật em mới thử một trường hợp nhỏ (cho mô hình học thuộc 400 bình luận phim), chưa thử với kiến thức mà mô hình đã có từ lúc huấn luyện ban đầu.
+
+%==========================================================================================
+% [D2] Mục 5.3 "Hướng tiếp theo": THAY cả đoạn.
+%      Cũ:  "Trong thời gian tới, em muốn thử với kiến thức thật trong mô hình ngôn ngữ và tìm điều kiện
+%            để chặn khoảng cách tới mô hình huấn luyện lại cho mạng nhiều lớp mà không phải xoá sạch mô hình."
+%      Nguồn cho câu về bộ nhớ ngoài: Finding 81, 94--99 (chỉ nêu hướng, không nêu số)
+%==========================================================================================
+
+Trong thời gian tới, em muốn thử với kiến thức thật trong mô hình ngôn ngữ và tìm điều kiện để chặn khoảng cách tới mô hình huấn luyện lại cho mạng nhiều lớp mà không phải xoá sạch mô hình. Một hướng khác là thay đổi cách thiết kế hệ thống: giữ nguyên mô hình công khai và để dữ liệu riêng trong một thành phần đơn giản đặt bên ngoài (một mô hình một lớp hoặc một bộ nhớ tra cứu), nơi việc xoá có thể làm chính xác. Các thử nghiệm ban đầu của em theo hướng này cho kết quả khả quan, nhưng khi đó thứ được quên không còn là mạng nơ-ron.
+
+%==========================================================================================
+% [E] TUỲ CHỌN (không nằm trong 4 chỗ đã thống nhất): Mục 4.2.1 "Trường hợp chỉ giảm trọng số mà không thêm nhiễu"
+%     Thêm vào cuối mục nếu muốn có một ví dụ trên mô hình ngôn ngữ. Nguồn: Finding 66, 68
+%==========================================================================================
+
+Điều tương tự xảy ra trên mô hình ngôn ngữ. Khi nhân nhỏ adapter đi $e^{3}\approx20$ lần, mô hình chỉ còn trả lời đúng 7\% thông tin về người bị xoá, nhưng nhân adapter lên lại thì lấy lại được 94\%. Với 400 bình luận phim mà mô hình đã học thuộc, sau khi nhân nhỏ adapter mô hình chỉ chép lại được 4\% nội dung, ngang mô hình huấn luyện lại, nhưng nếu so với mô hình công khai thì vẫn nhận ra chính xác bình luận nào đã được dùng để huấn luyện.
+
+%==========================================================================================
+% Thêm vào refs.bib (cho đoạn C3)
+%==========================================================================================
+% @inproceedings{sekhari2021,
+%   author    = {Sekhari, Ayush and Acharya, Jayadev and Kamath, Gautam and Suresh, Ananda Theertha},
+%   title     = {Remember What You Want to Forget: Algorithms for Machine Unlearning},
+%   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+%   year      = {2021},
+%   note      = {arXiv:2103.03279}
+% }
+% @misc{huang2023,
+%   author = {Huang, Yiyang and Canonne, Cl{\'e}ment L.},
+%   title  = {Tight Bounds for Machine Unlearning via Differential Privacy},
+%   year   = {2023},
+%   note   = {arXiv:2309.00886}
+% }

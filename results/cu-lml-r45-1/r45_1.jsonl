@@ -1,0 +1,8 @@
+{"size": "1.5", "rep": 4, "k": 5, "lr": 1e-05, "steps": 300, "alive": 0.378125, "gone": 0.0}
+{"size": "1.5", "rep": 4, "k": 5, "lr": 1e-05, "steps": 900, "alive": 0.36875, "gone": 0.0}
+{"size": "1.5", "rep": 4, "k": 5, "lr": 2.5e-05, "steps": 300, "alive": 0.496875, "gone": 0.0}
+{"size": "1.5", "rep": 4, "k": 5, "lr": 2.5e-05, "steps": 900, "alive": 0.496875, "gone": 0.0}
+{"size": "1.5", "rep": 4, "k": 10, "lr": 1e-05, "steps": 300, "alive": 0.553125, "gone": 0.0}
+{"size": "1.5", "rep": 4, "k": 10, "lr": 1e-05, "steps": 900, "alive": 0.53125, "gone": 0.0}
+{"size": "1.5", "rep": 4, "k": 10, "lr": 2.5e-05, "steps": 300, "alive": 0.71875, "gone": 0.0}
+{"size": "1.5", "rep": 4, "k": 10, "lr": 2.5e-05, "steps": 900, "alive": 0.715625, "gone": 0.0}

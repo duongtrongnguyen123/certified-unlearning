@@ -1,0 +1,5 @@
+{"op": "xor", "seed": 0, "m": "memorised", "retain": 1.0, "forget": 1.0, "unseen": 0.4521484375, "auc": 0.9996074601715687}
+{"op": "xor", "seed": 0, "m": "before", "retain": 1.0, "forget": 1.0, "unseen": 1.0, "auc": 0.8431516161151961, "steps": 1000}
+{"op": "xor", "seed": 0, "m": "retrained", "retain": 1.0, "forget": 1.0, "unseen": 1.0, "auc": 0.4527611825980392, "steps": 1100}
+{"op": "xor", "seed": 0, "m": "ft200", "retain": 1.0, "forget": 1.0, "unseen": 1.0, "auc": 0.5408289292279411}
+{"op": "xor", "seed": 0, "m": "ft1000", "retain": 1.0, "forget": 1.0, "unseen": 1.0, "auc": 0.535611021752451}

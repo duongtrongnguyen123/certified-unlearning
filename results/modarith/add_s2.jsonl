@@ -1,0 +1,5 @@
+{"op": "add", "seed": 2, "m": "memorised", "retain": 1.0, "forget": 1.0, "unseen": 0.0, "auc": 1.0}
+{"op": "add", "seed": 2, "m": "before", "retain": 1.0, "forget": 1.0, "unseen": 1.0, "auc": 0.9349561290578146, "steps": 2400}
+{"op": "add", "seed": 2, "m": "retrained", "retain": 1.0, "forget": 1.0, "unseen": 1.0, "auc": 0.5129269081714168, "steps": 3200}
+{"op": "add", "seed": 2, "m": "ft200", "retain": 1.0, "forget": 1.0, "unseen": 1.0, "auc": 0.6539774340285343}
+{"op": "add", "seed": 2, "m": "ft1000", "retain": 1.0, "forget": 1.0, "unseen": 1.0, "auc": 0.512369030878013}

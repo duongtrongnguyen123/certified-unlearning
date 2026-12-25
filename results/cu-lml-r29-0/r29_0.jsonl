@@ -1,0 +1,16 @@
+{"size": "1.5", "rep": 0, "rule": "family", "m": "memory_all", "alive": 1.0, "gone": 1.0, "kept": 1.0, "deleted": 1.0, "n_kept": 68}
+{"size": "1.5", "rep": 0, "rule": "family", "m": "memory_after", "alive": 1.0, "gone": 0.0, "kept": 1.0, "deleted": 0.0946969696969697, "n_kept": 68}
+{"size": "1.5", "rep": 0, "rule": "family", "m": "retrain_public", "alive": 1.0, "gone": 0.0, "kept": 1.0, "deleted": 0.09848484848484848, "n_kept": 68}
+{"size": "1.5", "rep": 0, "rule": "family", "m": "retrain_practised", "alive": 1.0, "gone": 0.0, "kept": 1.0, "deleted": 0.09848484848484848, "n_kept": 68}
+{"size": "1.5", "rep": 0, "rule": "initial", "m": "memory_all", "alive": 0.6515151515151515, "gone": 0.6857142857142857, "kept": 1.0, "deleted": 1.0, "n_kept": 67}
+{"size": "1.5", "rep": 0, "rule": "initial", "m": "memory_after", "alive": 0.37575757575757573, "gone": 0.0, "kept": 1.0, "deleted": 0.07518796992481203, "n_kept": 67}
+{"size": "1.5", "rep": 0, "rule": "initial", "m": "retrain_public", "alive": 1.0, "gone": 0.0, "kept": 1.0, "deleted": 0.09774436090225563, "n_kept": 67}
+{"size": "1.5", "rep": 0, "rule": "initial", "m": "retrain_practised", "alive": 0.7272727272727273, "gone": 0.0, "kept": 1.0, "deleted": 0.12406015037593984, "n_kept": 67}
+{"size": "1.5", "rep": 0, "rule": "ending", "m": "memory_all", "alive": 0.7824427480916031, "gone": 0.8260869565217391, "kept": 1.0, "deleted": 1.0, "n_kept": 53}
+{"size": "1.5", "rep": 0, "rule": "ending", "m": "memory_after", "alive": 0.5419847328244275, "gone": 0.0, "kept": 1.0, "deleted": 0.08503401360544217, "n_kept": 53}
+{"size": "1.5", "rep": 0, "rule": "ending", "m": "retrain_public", "alive": 1.0, "gone": 0.0, "kept": 1.0, "deleted": 0.10884353741496598, "n_kept": 53}
+{"size": "1.5", "rep": 0, "rule": "ending", "m": "retrain_practised", "alive": 0.8931297709923665, "gone": 0.0, "kept": 1.0, "deleted": 0.09183673469387756, "n_kept": 53}
+{"size": "1.5", "rep": 0, "rule": "random", "m": "memory_all", "alive": 0.07926829268292683, "gone": 0.18055555555555555, "kept": 1.0, "deleted": 1.0, "n_kept": 68}
+{"size": "1.5", "rep": 0, "rule": "random", "m": "memory_after", "alive": 0.10365853658536585, "gone": 0.0, "kept": 1.0, "deleted": 0.10606060606060606, "n_kept": 68}
+{"size": "1.5", "rep": 0, "rule": "random", "m": "retrain_public", "alive": 0.1676829268292683, "gone": 0.0, "kept": 1.0, "deleted": 0.10227272727272728, "n_kept": 68}
+{"size": "1.5", "rep": 0, "rule": "random", "m": "retrain_practised", "alive": 0.11585365853658537, "gone": 0.0, "kept": 1.0, "deleted": 0.10227272727272728, "n_kept": 68}

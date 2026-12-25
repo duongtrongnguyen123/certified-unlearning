@@ -1,0 +1,1 @@
+Commutativity check (saved grids, 3 seeds, 21 Dec): held-out b+a whose mirror a+b was taught. Memorised stage: add 0.0% right (mirror not taught 0.0%), mul 2.4-3.2% (2.3-3.7%). Rule stage: 100% in both groups. (right = p(correct) > 0.5)
