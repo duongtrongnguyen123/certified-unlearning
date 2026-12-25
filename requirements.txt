@@ -1,0 +1,9 @@
+# experiments (run on Kaggle GPU kernels)
+torch
+transformers
+numpy
+scikit-learn
+# analysis and figures (run locally)
+matplotlib
+# deployment: Kaggle CLI 2.x or newer (versions 1.7.x drop the machine_shape field)
+kaggle>=2.0
