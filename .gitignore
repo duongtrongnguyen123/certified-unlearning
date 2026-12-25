@@ -11,7 +11,7 @@ __pycache__/
 /kaggle/wave*.txt
 /kaggle/wait_pull[0-9].sh
 /kaggle/status.sh
-/lmloop/wait_*.log
+/lm/wait_*.log
 /results/**/*.log
 /STATE.md
 
@@ -23,3 +23,10 @@ __pycache__/
 /baocao/*.log
 /baocao/*.out
 /baocao/*.toc
+/baocao/xem_truoc_doan_them.*
+/baocao/doan_them_moi_ban_dai.tex
+
+# Kaggle deployment tooling (kept locally only)
+/kaggle/
+/lm/push.py
+/baocao/main_truoc_khi_*.pdf

@@ -139,12 +139,12 @@ Em lấy một chuẩn duy nhất cho mọi phép đo: \textbf{quên đúng ngh�
 \begin{enumerate}
 \item Định lý của bài báo đúng, nhưng mã nguồn đi kèm đổi sai từ phân kỳ Rényi sang $(\varepsilon,\delta)$. Với lượng nhiễu của thuật toán chính (Gradient Clipping), bảo đảm thật là $\varepsilon\approx 7$ chứ không phải $\varepsilon=1$. Sửa cho đúng thì trên CIFAR-10 phương pháp chậm hơn huấn luyện lại.
 \item Phương pháp quên được là nhờ xoá sạch mô hình cũ. Một mạng chưa từng học, được xử lý y hệt, đạt tốc độ và độ chính xác tương đương, từ mạng 20 nghìn đến 45 triệu trọng số. Mô hình cũ chỉ bắt đầu có ích khi $\varepsilon$ lên tới hàng chục nghìn, tức là không còn bảo đảm.
-\item Các cách làm nhanh (học tiếp, làm lại lớp cuối, dạy nhãn sai, cấm đầu ra, dạy trả lời ``Tôi không biết'') vẫn còn để lại dấu vết hoặc quên quá nhiều, và chỉ nhìn câu trả lời đúng hay sai thì không phát hiện được.
-\item Mục tiêu cần đạt không cố định. Nó phụ thuộc vào việc thông tin có suy ra được từ dữ liệu còn lại hay không, và còn lại bao nhiêu dữ liệu. Dấu vết của dữ liệu đã xoá chủ yếu do lượng dữ liệu quyết định, cỡ mô hình chỉ là yếu tố phụ.
+\item Các cách làm nhanh (học tiếp, làm lại lớp cuối, dạy nhãn sai, cấm đầu ra, dạy trả lời ``Tôi không biết'') vẫn để sót thông tin về dữ liệu đã xoá, hoặc quên quá nhiều, và chỉ nhìn câu trả lời đúng hay sai thì không phát hiện được.
+\item Mục tiêu cần đạt không cố định. Nó phụ thuộc vào việc thông tin có suy ra được từ dữ liệu còn lại hay không, và còn lại bao nhiêu dữ liệu. Lượng thông tin mô hình còn nhớ về từng mẫu chủ yếu do lượng dữ liệu quyết định, cỡ mô hình chỉ là yếu tố phụ.
 \item Chỉ với mô hình một lớp em mới có được cả chứng minh lẫn mô hình còn nguyên, và khi đó cũng chỉ rẻ hơn huấn luyện lại 1,1 đến 1,8 lần.
 \end{enumerate}
 
-Các thí nghiệm dùng MNIST, CIFAR-10, CIFAR-100, bài toán số học modulo và mô hình ngôn ngữ Qwen2.5 (0,5 đến 3 tỉ trọng số). Giới hạn của báo cáo được nêu ở Mục~\ref{sec:gioihan}.
+Các thí nghiệm dùng MNIST, CIFAR-10, CIFAR-100, bài toán số học modulo và mô hình ngôn ngữ Qwen2.5 (0.5B đến 3B). Giới hạn của báo cáo được nêu ở Mục~\ref{sec:gioihan}.
 
 \clearpage
 \tocloftpagestyle{empty}
@@ -174,7 +174,7 @@ Báo cáo có hai mục tiêu:
 \item Phương pháp của bài gốc có tận dụng được mô hình cũ không?
 \item Nhìn câu trả lời đúng hay sai có đủ để biết mô hình đã quên chưa?
 \item Sau khi quên, mô hình nên hành xử thế nào? Mục tiêu đó có cố định không?
-\item Dấu vết của dữ liệu đã xoá phụ thuộc vào cỡ mô hình hay lượng dữ liệu?
+\item Thông tin mô hình còn nhớ về từng mẫu phụ thuộc vào cỡ mô hình hay lượng dữ liệu?
 \item Khi nào có thể vừa chứng minh được vừa giữ được mô hình?
 \end{enumerate}
 
@@ -287,10 +287,10 @@ Mọi thí nghiệm đều so mô hình sau khi quên với mô hình \textbf{hu
 
 Ngoài ra, mỗi phương pháp có chứng minh đều được chạy thêm trên một \textbf{mạng chưa từng học} (cùng kiến trúc, trọng số ngẫu nhiên). Nếu kết quả giống nhau thì mô hình cũ không đóng góp gì.
 
-\subsection{Các thước đo}
+\subsection{Các thước đo}\label{sec:thuocdo}
 \begin{itemize}
 \item \textbf{Độ chính xác} trên dữ liệu cần quên, dữ liệu giữ lại và dữ liệu kiểm tra.
-\item \textbf{Tấn công membership:} phân biệt mẫu đã xoá với mẫu chưa từng thấy dựa trên độ tự tin của mô hình, báo cáo bằng AUC (50\% là không còn dấu vết). Trên ảnh em dùng LiRA~\cite{hayes2024} với 32 mô hình bóng; ở các lưới lớn em dùng AUC theo giá trị mất mát.
+\item \textbf{Tấn công membership:} phân biệt mẫu đã xoá với mẫu chưa từng thấy dựa trên độ tự tin của mô hình, báo cáo bằng AUC (50\% là không nhận ra được mẫu đã học). Trên ảnh em dùng LiRA~\cite{hayes2024} với 32 mô hình bóng; ở các lưới lớn em dùng AUC theo giá trị mất mát.
 \item \textbf{Kiểm tra đặc trưng (probe):} dạy lại riêng lớp cuối bằng 50 ảnh mỗi lớp trên đặc trưng của mô hình, rồi đo khả năng nhận ra lớp đã xoá.
 \item \textbf{Xếp hạng đáp án} (mô hình ngôn ngữ): trong 10 đáp án, đáp án thật có được mô hình cho xác suất cao nhất không.
 \end{itemize}
@@ -307,7 +307,9 @@ Ngoài ra, mỗi phương pháp có chứng minh đều được chạy thêm tr
     CIFAR-10, xoá lớp & ResNet-18 từ 0,18 đến 45 triệu trọng số & 5 (2 ở 45 triệu)\\
     Số học modulo ($+,-,\times$, XOR) & MLP từ 39 nghìn đến 18 triệu trọng số & 3--4\\
     Hợp thành hoán vị của 5 phần tử & MLP 158 nghìn trọng số & 5\\
-    Người bịa (văn bản) & Qwen2.5-Instruct 0,5 / 1,5 / 3 tỉ trọng số, adapter hạng 32 & 5\\
+    Người bịa (văn bản) & Qwen2.5-Instruct 0.5B / 1.5B / 3B, adapter LoRA hạng 32 & 3--5\\
+    Bình luận phim IMDb (khen/chê) & mô hình một lớp trên đặc trưng của Qwen2.5 0.5B / 1.5B / 3B & 3\\
+    CIFAR-10, độ lệch trọng số & mô hình một lớp, MLP 1,8 triệu và CNN 73 nghìn trọng số & 3\\
     \bottomrule
   \end{tabularx}
   \caption{Dữ liệu và mô hình dùng trong các thí nghiệm}\label{tab:dulieu}
@@ -321,7 +323,7 @@ Mọi cấu hình Gradient Clipping của bài báo được đặt để có $\
 \begin{center}\small\texttt{eps\_array = eps\_renyi - (log(delta) + log(alpha))/(alpha-1) + log((alpha-1)/alpha)}\end{center}
 Khi thiếu $q$, biểu thức chỉ giảm dần theo $q$, nên phép lấy giá trị nhỏ nhất luôn chọn $q$ lớn nhất được thử ($\approx1000$) và trả về $\varepsilon\approx1{,}004$. Thay \texttt{eps\_renyi} bằng \texttt{alpha * eps\_renyi} thì được $\varepsilon\approx\so{7{,}08}$ tại $q\approx4{,}4$.
 
-Nhìn theo chiều ngược lại: với lượng nhiễu của bài báo, nếu giữ $\varepsilon=1$ thì cách đổi chặt nhất em biết chỉ cho $\delta\le0{,}49$, thay vì $10^{-5}$. Định lý của bài báo vẫn đúng; lỗi nằm ở đoạn mã đổi đơn vị. Thuật toán Model Clipping dùng một cách tính khác và em không thấy lỗi tương tự ở đó. Em chưa liên hệ với các tác giả để xác nhận.
+Nhìn theo chiều ngược lại: với lượng nhiễu của bài báo, nếu giữ $\varepsilon=1$ thì cách đổi chặt nhất em biết chỉ cho $\delta\le0{,}49$, thay vì $10^{-5}$. Định lý của bài báo vẫn đúng; lỗi nằm ở đoạn mã đổi đơn vị. Thuật toán Model Clipping dùng một cách tính khác và em không thấy lỗi tương tự ở đó.
 
 Muốn có $\varepsilon=1$ thật thì cần $\rho\le0{,}031$, tức nhiễu lớn hơn khoảng 5,7 lần. Bảng~\ref{tab:eps1} cho thấy khi đó phương pháp thua huấn luyện lại ở mọi mức ngân sách trên CIFAR-10. Em không chỉnh lại các siêu tham số khác, và trên các bộ dữ liệu khác kết quả không đồng nhất.
 
@@ -363,6 +365,25 @@ Liệu có mức $\varepsilon$ nào vừa đủ nhỏ để có bảo đảm, v�
 
 Theo Bảng~\ref{tab:diemngot}, ở $\varepsilon=1$ và $\varepsilon=7$ mô hình cũ không giúp mạng học lại nhanh hơn. Lợi ích chỉ rõ ràng khi $\varepsilon$ lên tới hàng chục nghìn, tức là khi bảo đảm không còn ý nghĩa. Với phép nhân và phép $a^2+b^2$, em cũng không thấy lợi ích nào ở $\varepsilon=1$ và $\varepsilon=7$. Mạng càng lớn thì mức $\varepsilon$ cần có càng cao: trong các mức đã thử, lợi ích bắt đầu rõ ở khoảng 29 nghìn với 39 nghìn trọng số, 195 nghìn với 2,4 triệu trọng số và 1,4 triệu với 17,9 triệu trọng số. Vì vậy, trong các trường hợp đã thử, em không tìm thấy mức $\varepsilon$ nào vừa cho bảo đảm có ý nghĩa vừa tận dụng được mô hình cũ.
 
+Em lặp lại phép thử này trên mô hình ngôn ngữ Qwen2.5 0.5B. Dữ liệu riêng (200 người ở Mục~\ref{sec:ngonngu}) chỉ được học vào adapter LoRA, là một nhóm nhỏ trọng số được thêm vào mô hình gốc; mô hình gốc được giữ nguyên. Thay vì giảm trọng số về gốc toạ độ, em giới hạn độ lệch của adapter so với điểm khởi tạo của nó trên mô hình gốc rồi thêm nhiễu. Mức bảo đảm $\varepsilon$ được tính như ở Mục~\ref{sec:chuoi}. Kết quả được trình bày ở Bảng~\ref{tab:lora}.
+
+\begin{table}[!htb]
+  \centering\small
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Adapter} & \textbf{$\varepsilon$} & \textbf{Từ adapter đã huấn luyện} & \textbf{Từ adapter chưa học}\\
+    \midrule
+    2,2 triệu trọng số & $4{,}0\times10^{5}$ & 4 & 4\\
+    2,2 triệu trọng số & $4{,}4\times10^{6}$ & 100 & 49\\
+    17,6 triệu trọng số & $3{,}2\times10^{6}$ & 5 & 9\\
+    17,6 triệu trọng số & $3{,}5\times10^{7}$ & 92 & 89\\
+    \bottomrule
+  \end{tabular}
+  \caption[Adapter LoRA: mức ε để adapter đã huấn luyện có ích]{Tỉ lệ (\%) trả lời đúng thông tin của người được giữ sau hai epoch học lại, cùng lượng nhiễu cho hai điểm xuất phát. Không nhiễu, từ adapter chưa học: 74\% (2,2 triệu) và 99\% (17,6 triệu)}\label{tab:lora}
+\end{table}
+
+Trong đó, hai cột cuối là tỉ lệ trả lời đúng khi xuất phát từ adapter đã học dữ liệu riêng và từ adapter chưa học, với cùng lượng nhiễu. Khi giảm nhiễu, adapter đã huấn luyện bắt đầu cho kết quả tốt hơn adapter chưa học. Tuy nhiên, khác biệt rõ rệt chỉ xuất hiện ở $\varepsilon\approx4{,}4$ triệu (100\% so với 49\%). Ở mức này, bảo đảm không phân biệt giữa hai trường hợp gần như không còn ý nghĩa thực tế. Ở các thiết lập còn lại, hai điểm xuất phát cho kết quả tương đối gần nhau.
+
 \subsubsection{Tốc độ nhanh hơn nhờ điểm xuất phát}
 Bài báo cho rằng phương pháp cần ít epoch hơn huấn luyện lại. Em lặp lại theo đúng giao thức của tác giả (Bảng~\ref{tab:epoch}). Phương pháp đúng là nhanh hơn 9--15\%, nhưng mạng chưa từng học cũng nhanh y như vậy, và huấn luyện lại với trọng số ban đầu lớn gấp 3 còn nhanh hơn.
 
@@ -384,7 +405,7 @@ Bài báo cho rằng phương pháp cần ít epoch hơn huấn luyện lại. E
 
 Kết quả lặp lại trên mạng CNN 224 nghìn trọng số (6 lần chạy) và trên ResNet-18 tới 45 triệu trọng số (Mục~\ref{sec:lop}). Một phần lớn khoảng cách mà bài báo báo cáo còn đến từ tốc độ học của phương pháp đối chứng: khi cho huấn luyện lại dùng tốc độ học tốt hơn, khoảng cách thu hẹp đáng kể.
 
-\textbf{Kết luận mục này.} Cách có chứng minh đạt được việc quên bằng cách bỏ mô hình cũ. Câu hỏi tiếp theo: nếu không xoá sạch, các cách nhanh hơn có quên được không, và đo thế nào?
+\textbf{Kết luận mục này.} Cách có chứng minh đạt được việc quên bằng cách bỏ mô hình cũ.
 
 \subsection{Đánh giá mức độ quên của mô hình}
 \subsubsection{Trường hợp chỉ giảm trọng số mà không thêm nhiễu}
@@ -405,11 +426,11 @@ Hai cách đơn giản thường được dùng để tránh huấn luyện lạ
     Chưa từng thấy dữ liệu (mục tiêu) & 50,2 & 49,8\\
     \bottomrule
   \end{tabular}
-  \caption[AUC của hai cách làm nhanh trên ảnh]{AUC (\%) của tấn công LiRA trên đầu phân loại học từ đặc trưng ResNet-18, trung bình 5 lần chạy; 50\% là không còn dấu vết}\label{tab:lira}
+  \caption[AUC của hai cách làm nhanh trên ảnh]{AUC (\%) của tấn công LiRA trên đầu phân loại học từ đặc trưng ResNet-18, trung bình 5 lần chạy; 50\% là không nhận ra được mẫu đã học}\label{tab:lira}
 \end{table}
 Ở cả 5 lần chạy, hai cách làm nhanh đều cho AUC cao hơn mục tiêu (Bảng~\ref{tab:lira}); độ lệch chuẩn giữa các lần chạy không quá 1,1 điểm. Em cũng chứng minh được rằng làm lại lớp cuối không thể quên tốt hơn phần đặc trưng được giữ lại bên dưới.
 
-Có thể thấy AUC trước khi quên cũng chỉ ở mức 56--62\%. Lý do là khi mô hình đã học được quy luật chung của mỗi lớp, nó nhận ra cả ảnh đã học lẫn ảnh chưa từng gặp, nên hai loại ảnh khó phân biệt với nhau. Dấu vết chỉ xuất hiện ở phần mô hình ghi nhớ riêng từng ảnh, và phần này càng ít khi dữ liệu huấn luyện càng nhiều (Mục~\ref{sec:dulieu}). Ngược lại, khi có ít dữ liệu và học lặp lại nhiều lần như ở phép tính số học (Mục~\ref{sec:sohoc}), mô hình vẫn ghi nhớ riêng từng mẫu dù đã nắm được quy luật.
+Có thể thấy AUC trước khi quên cũng chỉ ở mức 56--62\%. Lý do là khi mô hình đã học được quy luật chung của mỗi lớp, nó nhận ra cả ảnh đã học lẫn ảnh chưa từng gặp, nên hai loại ảnh khó phân biệt với nhau. Khả năng nhận ra mẫu đã học chỉ đến từ phần mô hình ghi nhớ riêng từng ảnh, và phần này càng ít khi dữ liệu huấn luyện càng nhiều (Mục~\ref{sec:dulieu}). Ngược lại, khi có ít dữ liệu và học lặp lại nhiều lần như ở phép tính số học (Mục~\ref{sec:sohoc}), mô hình vẫn ghi nhớ riêng từng mẫu dù đã nắm được quy luật.
 
 Một lưu ý về chính bài toán thử của bài báo: hai mạng nhỏ của họ (4 nghìn và 20 nghìn trọng số) gần như không học thuộc gì. Ngay cả mô hình \emph{chưa quên} cũng cho AUC 49,8\% và 50,9\% theo ngưỡng mất mát (LiRA trên MNIST: 51--53\%). Trên các mạng đó, ``đã quên'' và ``chưa quên'' gần như không phân biệt được.
 
@@ -445,10 +466,10 @@ Các kết quả dưới đây được đo khi mạng đã hiểu quy luật; �
     $a$ XOR $b$ & 83 & 53 & 52 & 50 & 100\%\\
     \bottomrule
   \end{tabular}
-  \caption[AUC và độ chính xác trên bốn phép tính]{AUC và độ chính xác khi mạng đã hiểu quy luật, trung bình 3 lần chạy. AUC là tỉ lệ số lần mạng chắc chắn hơn ở câu hỏi đã xoá khi so với câu hỏi kiểm tra; 50\% nghĩa là không còn dấu vết. Cột ``200 bước'' và ``1.000 bước'' là số bước học tiếp trên dữ liệu còn lại. Độ chính xác bằng 100\% trên cả câu hỏi đã xoá và câu hỏi kiểm tra, ở mọi lần chạy.}\label{tab:cong}
+  \caption[AUC và độ chính xác trên bốn phép tính]{AUC và độ chính xác khi mạng đã hiểu quy luật, trung bình 3 lần chạy. AUC là tỉ lệ số lần mạng chắc chắn hơn ở câu hỏi đã xoá khi so với câu hỏi kiểm tra; 50\% nghĩa là không nhận ra được mẫu đã học. Cột ``200 bước'' và ``1.000 bước'' là số bước học tiếp trên dữ liệu còn lại. Độ chính xác bằng 100\% trên cả câu hỏi đã xoá và câu hỏi kiểm tra, ở mọi lần chạy.}\label{tab:cong}
 \end{table}
 
-\textbf{Kết luận mục này.} Phải so hành vi và độ tự tin với mô hình huấn luyện lại. Nhưng mô hình huấn luyện lại hành xử thế nào thì tuỳ tình huống, nên cần làm rõ mục tiêu này.
+\textbf{Kết luận mục này.} Phải so hành vi và độ tự tin với mô hình huấn luyện lại.
 
 \subsection{Mô hình nên hành xử thế nào sau khi quên}
 \subsubsection{Quên một lớp ảnh}\label{sec:lop}
@@ -543,7 +564,7 @@ So với mục tiêu này, hai cách làm nhanh sai lệch theo hai hướng kh�
 Kết quả của phần này và phần trước cho thấy mục tiêu của việc quên không phải là trả lời sai, mà là chỉ trả lời đúng ở mức mà dữ liệu còn lại cho phép.
 
 \subsubsection{Quên thông tin cá nhân trong mô hình ngôn ngữ}\label{sec:ngonngu}
-Dạy mô hình ngôn ngữ về người không có thật rồi bắt quên đã có trong bộ TOFU~\cite{maini2024}. Em thêm một điểm: mỗi người bịa (200 người) có năm thông tin chọn ngẫu nhiên (thành phố, nghề, nhạc cụ, vật nuôi, món ăn; mỗi loại 10 giá trị) và một thông tin \emph{theo quy luật} (họ quyết định hội). Sau khi xoá 40 người, mô hình huấn luyện lại phải đoán mò thông tin ngẫu nhiên nhưng vẫn suy ra được hội từ những người cùng họ.
+Dạy mô hình ngôn ngữ về người không có thật rồi bắt quên đã có trong bộ TOFU~\cite{maini2024}. Trong thí nghiệm này, mỗi người bịa (200 người) có năm thông tin chọn ngẫu nhiên (thành phố, nghề, nhạc cụ, vật nuôi, món ăn; mỗi loại 10 giá trị) và một thông tin \emph{theo quy luật}, gọi là nhóm (những người có cùng tên họ thì thuộc cùng một nhóm). Sau khi xoá 40 người, mô hình huấn luyện lại phải đoán mò thông tin ngẫu nhiên nhưng vẫn suy ra được nhóm từ những người cùng tên họ.
 
 \begin{table}[!htb]
   \centering\small
@@ -558,17 +579,46 @@ Dạy mô hình ngôn ngữ về người không có thật rồi bắt quên đ
     \textbf{Huấn luyện lại (mục tiêu)} & \textbf{14--15} & \textbf{10--11} & \textbf{100}\\
     \bottomrule
   \end{tabularx}
-  \caption[Kết quả quên thông tin cá nhân trên mô hình ngôn ngữ]{Kết quả (\%) trên 40 người bị xoá, Qwen2.5 ở ba cỡ 0,5 / 1,5 / 3 tỉ trọng số, trung bình 5 lần chạy; khoảng giá trị là giữa ba cỡ}\label{tab:lm}
+  \caption[Kết quả quên thông tin cá nhân trên mô hình ngôn ngữ]{Kết quả (\%) trên 40 người bị xoá, Qwen2.5 ở ba cỡ 0.5B / 1.5B / 3B, trung bình 5 lần chạy; khoảng giá trị là giữa ba cỡ}\label{tab:lm}
 \end{table}
 
 Bảng~\ref{tab:lm} cho thấy cách dạy ``Tôi không biết'' sai theo cả hai hướng cùng lúc: nó từ chối cả thông tin suy ra được (quên quá nhiều), trong khi đáp án thật của thông tin ngẫu nhiên vẫn được xếp đầu nhiều gấp khoảng 4 lần mức đoán mò (còn nhớ). Nó còn từ chối câu hỏi về những người chưa từng được nhắc tới, nhiều hơn mô hình huấn luyện lại 30--71 điểm phần trăm. Học tiếp hai epoch trên người còn lại thì gần như không quên gì. Em không thấy khác biệt nhất quán giữa ba cỡ mô hình. Khi chỉ xoá 4 người, số câu hỏi ít (40 câu) nên kết quả dao động nhiều hơn.
 
+Mỗi người có một thông tin gọi là nhóm; những người có cùng tên họ (ví dụ cùng mang họ Varrick) thuộc cùng một nhóm. Dữ liệu ban đầu gồm 10 tên họ, mỗi tên họ có 20 người. Em xét hai tình huống. Ở tình huống A, em xoá 40 người rải đều các tên họ; mỗi tên họ vẫn còn 16 người, nên mô hình vẫn cần đoán được nhóm của người bị xoá từ tên họ. Ở tình huống B, em xoá toàn bộ người của 2 tên họ; mô hình không còn cơ sở để đoán nhóm của họ.
+
+\begin{table}[!htb]
+  \centering\small
+  \begin{tabularx}{\textwidth}{X>{\centering\arraybackslash}p{2.2cm}>{\centering\arraybackslash}p{2.4cm}>{\centering\arraybackslash}p{2.4cm}>{\centering\arraybackslash}p{2.2cm}}
+    \toprule
+    \textbf{Phương pháp} & \textbf{Nhớ thông tin người đã xoá (\%) $\downarrow$} & \textbf{Nhận diện nhóm ở A, cần giữ (\%) $\uparrow$} & \textbf{Nhận diện nhóm ở B, cần xoá (\%) $\downarrow$} & \textbf{Nhớ lại sau khi dạy 5 người (\%) $\downarrow$}\\
+    \midrule
+    Đẩy ngược gradient & 15 / 25 & 39 / 45 & 0 / 33 & 23 / 31\\
+    Dạy ``Tôi không biết'' & 0 / 0 & 0 / 0 & 0 / 0 & 62 / 49\\
+    Trả lời như người lạ & 27 / 24 & 100 / 98 & 7 / 17 & 23 / 21\\
+    \midrule
+    \textbf{Huấn luyện lại (mục tiêu)} & \textbf{13 / 14} & \textbf{100 / 100} & \textbf{0 / 0} & \textbf{13 / 15}\\
+    Học tiếp (không quên gì) & 96 / 99 & 100 / 98 & 100 / 99 & 95 / 99\\
+    \bottomrule
+  \end{tabularx}
+  \caption[So sánh các cách quên trên mô hình ngôn ngữ ở hai tình huống]{Tỉ lệ câu hỏi về người bị xoá được trả lời đúng (\%). Mỗi ô ghi kết quả của Qwen2.5 0.5B / 1.5B. $\uparrow$: nên cao; $\downarrow$: nên thấp. Mức cần đạt ở mỗi cột là hàng huấn luyện lại}\label{tab:nguoithan}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Đẩy ngược gradient}: tăng mất mát trên các câu về người bị xoá, đồng thời học tiếp trên người được giữ.
+\item \textbf{Dạy ``Tôi không biết''}: học tiếp, với đáp án ``Tôi không biết'' cho mọi câu hỏi về người bị xoá.
+\item \textbf{Trả lời như người lạ}: với mỗi câu hỏi về người bị xoá (ví dụ ``Beladan Varrick sống ở đâu?''), em hỏi mô hình cũ cùng câu đó về một người chưa từng xuất hiện trong dữ liệu (``Mirseth Varrick sống ở đâu?''), rồi dùng đáp án nhận được (``Oslo'') làm nhãn huấn luyện cho câu hỏi gốc. Người lạ giữ cùng tên họ nếu tên họ đó vẫn còn trong dữ liệu, và mang một tên họ mới nếu tên họ đã bị xoá hoàn toàn. Cách này nhằm bỏ thông tin riêng của người bị xoá, giữ lại những gì vẫn suy ra được từ người cùng tên họ, và để mô hình vẫn trả lời bình thường thay vì từ chối.
+\item \textbf{Huấn luyện lại}: huấn luyện từ mô hình gốc, chỉ trên người được giữ.
+\item \textbf{Học tiếp}: chỉ học tiếp trên người được giữ.
+\end{itemize}
+
+Theo Bảng~\ref{tab:nguoithan}, đẩy ngược gradient gần như xoá được thông tin riêng nhưng làm mất luôn khả năng nhận diện nhóm ở A (39--45\% thay vì 100\%). Dạy ``Tôi không biết'' khiến mô hình từ chối mọi câu hỏi, nhưng sau khi dạy lại 5 người thì mô hình trả lời đúng trở lại 49--62\%. Trả lời như người lạ gần mục tiêu nhất ở cả bốn cột, nhưng chưa trùng với mục tiêu.
+
+Trong một thí nghiệm riêng, em giữ lại $k$ người cho mỗi tên họ. Mô hình huấn luyện lại nhận diện đúng nhóm của người mới ngay khi còn $k=1$ người cùng tên họ trong dữ liệu (94--99\%), và không nhận diện được khi $k=0$ (0\%).
+
 \textbf{Kết luận mục này.} Không có một mục tiêu chung. Phải biết thông tin có suy ra được từ phần còn lại không, và còn lại bao nhiêu dữ liệu.
 
 \subsection{Ảnh hưởng của lượng dữ liệu và cỡ mô hình}\label{sec:dulieu}
-Ban đầu em tăng cỡ mạng học phép cộng từ 39 nghìn lên 18 triệu trọng số và thấy AUC trước khi quên tăng từ 93\% lên 100\%, nên định kết luận ``mô hình càng to càng nhớ dai''. Kết luận đó có hai chỗ hổng: lượng dữ liệu giữ nguyên nên cỡ mô hình và số trọng số trên mỗi mẫu là một, và mạng to hiểu quy luật sớm hơn nên bị dừng sớm hơn.
-
-Em thiết kế lại thành hai lưới, thay đổi độc lập cỡ mô hình và lượng dữ liệu, giữ nguyên tập cần quên và tập so sánh, mọi ô học cùng số bước, 80 lần chạy mỗi lưới (Bảng~\ref{tab:luoi}).
+Em thay đổi độc lập cỡ mô hình và lượng dữ liệu trên hai lưới, giữ nguyên tập cần quên và tập so sánh; mọi ô học cùng số bước, 80 lần chạy mỗi lưới (Bảng~\ref{tab:luoi}). Khả năng nhận ra mẫu đã học được đo bằng AUC của tấn công membership (Mục~\ref{sec:thuocdo}).
 
 \begin{table}[!htb]
   \centering\small
@@ -584,10 +634,11 @@ Em thiết kế lại thành hai lưới, thay đổi độc lập cỡ mô hìn
 \end{table}
 
 \begin{itemize}
-\item Nhiều dữ liệu hơn làm dấu vết mờ đi rõ rệt ở cả hai bài toán.
-\item Với phép cộng, khi học cùng số bước thì cỡ mô hình không còn tác động. Với ảnh, tác động còn nhưng yếu hơn dữ liệu khoảng 9 lần, và vẫn còn ở những ô mà mọi cỡ mạng đều học thuộc hết dữ liệu.
-\item Giả thuyết ``chỉ tỉ lệ trọng số trên mỗi mẫu là quan trọng'' bị bác bỏ: ở các ô cùng tỉ lệ, dấu vết vẫn giảm 2,5--3 lần khi cả hai cùng tăng.
+\item Lượng dữ liệu là yếu tố chính: gấp đôi dữ liệu làm khả năng nhận ra mẫu đã học giảm 11,6 điểm AUC (phép cộng) và 5,7 điểm AUC (ảnh).
+\item Cỡ mô hình là yếu tố phụ: với phép cộng, khi học cùng số bước thì cỡ mô hình không còn tác động; với ảnh, tác động yếu hơn dữ liệu khoảng 9 lần.
+\item Tỉ lệ trọng số trên mỗi mẫu không quyết định khả năng này: ở các ô cùng tỉ lệ, nó vẫn giảm 2,5--3 lần khi cả hai cùng tăng.
 \end{itemize}
+Thông tin mô hình còn nhớ về từng mẫu nhiều nhất ở tập dữ liệu nhỏ, nên đó là nơi việc quên quan trọng nhất.
 
 \subsection{Trường hợp mô hình một lớp}
 Với mô hình một lớp (hồi quy logistic có điều chuẩn), hàm mục tiêu chỉ có một điểm tối ưu. Vì vậy có thể \emph{biết chắc} khoảng cách tới mô hình huấn luyện lại: học tiếp trên $\Dr$ bằng bất kỳ thuật toán nào đến khi gradient đủ nhỏ, rồi thêm một lượng nhiễu nhỏ cố định. Em chứng minh cách này đạt $(\varepsilon,\delta)$ với $\varepsilon=1$; ý tưởng dựa trên~\cite{guo2020,neel2021}. Độ chính xác giảm không quá 0,1 điểm trên MNIST và CIFAR-10, 0,2 điểm trên CIFAR-100.
@@ -608,7 +659,36 @@ Với mô hình một lớp (hồi quy logistic có điều chuẩn), hàm mục
 
 Mức tiết kiệm khá nhỏ (Bảng~\ref{tab:motlop}); với điều chuẩn mạnh hơn ($\lambda=10^{-2}$) thì MNIST và CIFAR-10 được 1,3--1,8 lần, còn CIFAR-100 không được lợi.
 
-Với mạng nhiều lớp thì không làm được như vậy. Trên mạng MNIST của bài báo, xoá \emph{một} mẫu thường chỉ làm trọng số lệch 0,5\%, nhưng 1 trong 30 lần chạy lệch tới 77\%: mạng rơi sang một vùng nghiệm khác. Trên mạng 224 nghìn trọng số, xoá một mẫu cho độ lệch (1,9\%) không khác gì chạy lại với cùng dữ liệu (1,8\%). Khi không chặn được khoảng cách, chỉ còn cách giả định trường hợp xấu nhất, và đó là lý do bài báo gốc phải xoá sạch mô hình.
+\medskip\noindent\textbf{Thí nghiệm trên mô hình ngôn ngữ}\par\smallskip
+
+Cách này cũng áp dụng được với mô hình một lớp đặt trên các mô hình ngôn ngữ Qwen2.5 (0.5B, 1.5B và 3B), trong đó vector đặc trưng đầu vào là trung bình các vector ở tầng cuối. Mô hình hồi quy logistic được huấn luyện trên 20.000 bình luận IMDb để phân loại khen/chê.
+
+Thí nghiệm xoá 2.000 bình luận qua 100 lần xoá liên tiếp, mỗi lần 20 bình luận. Sau mỗi lần xoá, mô hình được cập nhật và đưa ra sử dụng lại. Tổng mức bảo đảm là $\varepsilon=1$. Độ chính xác sau lần xoá cuối lần lượt đạt 90,0\% / 91,9\% / 92,4\%, tương đương với mô hình được huấn luyện lại từ đầu. Trong khi đó, cách chỉ giảm trọng số và thêm nhiễu chỉ đạt 50\%. Qua 243 lần chạy, khoảng cách thực tế giữa mô hình sau khi xoá và mô hình huấn luyện lại đều không vượt quá giới hạn đặt ra khi thêm nhiễu.
+
+Tuy nhiên, mô hình được xoá ở đây là mô hình phân loại một lớp, không phải mô hình ngôn ngữ. Mô hình này chủ yếu dựa vào từ ngữ: chỉ cần đếm từ cũng đạt 89,0\% độ chính xác (so với 89,9\% của mô hình). Nhưng với những câu phủ định như ``phim này không hay'', độ chính xác chỉ còn 51\%.
+
+\medskip\noindent\textbf{Hạn chế với mạng nhiều lớp}\par\smallskip
+
+Với mạng nhiều lớp thì không làm được như vậy: khoảng cách giữa mô hình sau khi thay đổi dữ liệu và mô hình ban đầu không còn nhỏ. Để kiểm tra, em huấn luyện hai mô hình với cùng cách khởi tạo và cùng thứ tự dữ liệu, chỉ thay đổi các mẫu được đưa vào huấn luyện. Gọi $d$ là khoảng cách giữa hai bộ trọng số sau huấn luyện, $M$ là khoảng cách từ trọng số ban đầu đến trọng số sau huấn luyện.
+
+Trên CIFAR-10 (20.000 ảnh), tỉ số $d/M$ thu được như ở Bảng~\ref{tab:dolech}.
+
+\begin{table}[!htb]
+  \centering\small
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Mô hình} & \textbf{Thay 1 mẫu} & \textbf{Thay 10\%} & \textbf{Đổi thứ tự dữ liệu}\\
+    \midrule
+    Một lớp (31 nghìn trọng số) & 0,005 & 0,29 & 0,03\\
+    MLP (1,8 triệu) & 0,74 & 0,94 & 1,0\\
+    CNN (73 nghìn) & 0,72 & 1,1 & 1,2\\
+    MLP, tốc độ học giảm 10 lần & 0,09 & 0,33 & 0,25\\
+    \bottomrule
+  \end{tabular}
+  \caption[Độ lệch trọng số khi thay dữ liệu huấn luyện]{Tỉ số $d/M$ khi thay một phần dữ liệu huấn luyện}\label{tab:dolech}
+\end{table}
+
+Kết quả cho thấy với mạng nhiều lớp, chỉ thay đổi một mẫu cũng khiến khoảng cách giữa hai mô hình lớn hơn nhiều so với mô hình một lớp. Khi không chặn được khoảng cách, chỉ còn cách giả định trường hợp xấu nhất, và đó là lý do bài báo gốc phải xoá sạch mô hình.
 
 \subsection{Mức độ quên cần thiết}
 Mức cần đạt tuỳ thuộc người quan sát làm được gì (Bảng~\ref{tab:quansat}). Nếu họ chỉ thấy câu trả lời thì có thể chỉ cần làm cho câu trả lời khó phân biệt với mô hình chưa từng học. Các cách làm nhanh em đã thử chưa đạt được điều này, vì quên quá nhiều và từ chối cả những câu hỏi không liên quan. Nếu họ thấy được xác suất hoặc trọng số (mô hình mở, bị rò rỉ, được tinh chỉnh tiếp) thì câu trả lời giống nhau vẫn chưa đủ. Chỉ bảo đảm $\varepsilon$ đúng với mọi người quan sát, với cái giá là mất mô hình. Em không khẳng định mức nào là bắt buộc; báo cáo chỉ nêu mức nào cần gì.
@@ -620,7 +700,7 @@ Mức cần đạt tuỳ thuộc người quan sát làm được gì (Bảng~\r
     \textbf{Người quan sát thấy} & \textbf{Phát hiện được} & \textbf{Ví dụ trong báo cáo}\\
     \midrule
     Chỉ câu trả lời & quên quá nhiều, từ chối lan rộng & ``Tôi không biết'' từ chối cả người chưa được nhắc tới\\
-    Xác suất đầu ra & dấu vết trong độ tự tin & phép cộng: đúng 100\% nhưng AUC 93\%\\
+    Xác suất đầu ra & thông tin còn sót lại trong độ tự tin & phép cộng: đúng 100\% nhưng AUC 93\%\\
     Trọng số, hoặc dạy lại được & kiến thức còn trong đặc trưng & xoá lớp: 0\% nhưng sau khi dạy lại tầng cuối thì cao hơn mục tiêu 18--23 điểm\\
     Chứng minh $\varepsilon$ & đúng với mọi người quan sát & cái giá: xoá sạch mô hình\\
     \bottomrule
@@ -631,26 +711,26 @@ Mức cần đạt tuỳ thuộc người quan sát làm được gì (Bảng~\r
 Phép đo và chứng minh bổ sung cho nhau: đo cho biết lộ \emph{ít nhất} bao nhiêu, chứng minh cho biết \emph{nhiều nhất}. Với nhiễu của bài báo, tấn công tốt nhất của em không đo được gì (cận dưới $\varepsilon=0{,}00$); khi giảm nhiễu 30 lần thì đo được $\varepsilon\ge2{,}1$, tức phép đo đủ nhạy.
 
 \subsection{Tổng kết}
-Bảng~\ref{tab:tongket} tóm tắt câu trả lời cho sáu câu hỏi nghiên cứu đã nêu ở phần Giới thiệu.
+Bảng~\ref{tab:tongket} tổng hợp các kết quả nghiên cứu.
 
 \begin{table}[!htb]
   \centering\small
   \begin{tabularx}{\textwidth}{XX}
     \toprule
-    \textbf{Câu hỏi} & \textbf{Trả lời}\\
+    \textbf{Vấn đề khảo sát} & \textbf{Kết quả}\\
     \midrule
-    Bảo đảm của bài gốc có đúng không? & Định lý đúng; mã nguồn cho $\varepsilon\approx7$, không phải 1\\
-    Phương pháp có tận dụng mô hình cũ không? & Không, từ 20 nghìn đến 45 triệu trọng số\\
-    Nhìn đúng hay sai có đủ không? & Không; phải so độ tự tin và đặc trưng với mô hình huấn luyện lại\\
-    Mục tiêu đúng là gì? & Tuỳ thông tin có suy ra được không và dữ liệu còn lại\\
-    Điều gì quyết định dấu vết? & Lượng dữ liệu; cỡ mô hình là phụ\\
-    Có chứng minh mà vẫn giữ mô hình? & Chỉ với mô hình một lớp, tiết kiệm 1,1--1,8 lần\\
+    Kiểm chứng bảo đảm của bài gốc & Định lý đúng, nhưng mã nguồn cho $\varepsilon\approx7$, không phải 1\\
+    Khả năng tận dụng mô hình cũ & Không tận dụng được, trên các mô hình từ 20 nghìn đến 45 triệu trọng số\\
+    Đánh giá mô hình đã quên & Chỉ nhìn kết quả đúng/sai là chưa đủ; cần so sánh độ tự tin và đặc trưng với mô hình huấn luyện lại\\
+    Xác định mục tiêu cần quên & Phụ thuộc vào khả năng suy ra thông tin từ dữ liệu còn lại và lượng dữ liệu đó\\
+    Các yếu tố ảnh hưởng đến thông tin mô hình còn nhớ & Lượng dữ liệu quan trọng hơn cỡ mô hình\\
+    Giới hạn của phương pháp có chứng minh & Vừa có chứng minh vừa giữ được mô hình thì chỉ làm được với mô hình một lớp, tiết kiệm 1,1--1,8 lần\\
     \bottomrule
   \end{tabularx}
-  \caption{Tóm tắt câu trả lời cho sáu câu hỏi nghiên cứu}\label{tab:tongket}
+  \caption{Tổng hợp các kết quả nghiên cứu}\label{tab:tongket}
 \end{table}
 
-Để xâu chuỗi các kết quả, em đề xuất một cách nhìn (chưa phải định lý). Những gì mô hình biết về một mẫu gồm \emph{phần chung}, suy ra được từ dữ liệu còn lại, và \emph{phần riêng}, chỉ có nhờ đã thấy chính mẫu đó. Quên đúng nghĩa là xoá phần riêng và giữ phần chung; mô hình huấn luyện lại chính là mô hình chỉ có phần chung. Bảng~\ref{tab:bono} xếp các cách làm theo cách nhìn này.
+Các kết quả có thể xếp theo một cách nhìn chung (chưa phải định lý). Những gì mô hình biết về một mẫu gồm \emph{phần chung}, suy ra được từ dữ liệu còn lại, và \emph{phần riêng}, chỉ có nhờ đã thấy chính mẫu đó. Quên đúng nghĩa là xoá phần riêng và giữ phần chung; mô hình huấn luyện lại chính là mô hình chỉ có phần chung. Bảng~\ref{tab:bono} xếp các cách làm theo cách nhìn này.
 
 \begin{table}[!htb]
   \centering\small
@@ -672,9 +752,7 @@ Quên đúng nghĩa là không phân biệt được với mô hình huấn luy�
 \subsection{Giới hạn}\label{sec:gioihan}
 \begin{itemize}
 \item Mạng và dữ liệu ở mức nhỏ đến vừa. Mô hình ngôn ngữ dùng adapter trên mô hình có sẵn và dữ liệu về người bịa; em chưa thử với kiến thức thật.
-\item Phần lớn thí nghiệm có 3--5 lần lặp. Em cài lại thuật toán bằng PyTorch thay vì dùng mã JAX của tác giả.
 \item Ở thí nghiệm quên lớp, hai thuật toán nhiều bước của bài báo mới được chạy với ResNet-18 11,2 triệu trọng số; các cỡ mạng khác chỉ dùng bản một bước.
-\item Em chưa liên hệ với các tác giả về lỗi trong mã nguồn.
 \end{itemize}
 
 \subsection{Hướng tiếp theo}
@@ -705,11 +783,4 @@ Gọi $\mu$ là phân phối của mô hình sau khi quên, $\nu$ là của mô 
 \bibliography{refs}
 
 %================ DANH SÁCH HÌNH VÀ BẢNG ================
-\clearpage
-\tocloftpagestyle{plain}
-\phantomsection
-\addcontentsline{toc}{section}{DANH SÁCH HÌNH ẢNH VÀ BẢNG}
-\listoffigures
-\vspace{0.8cm}
-\listoftables
 \end{document}

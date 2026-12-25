@@ -18,47 +18,38 @@ without throwing the trained model away.
 | When is a tight certificate cheap? | When the part trained on private data is convex (a linear head on a frozen model): 10% of the data deleted in 100 requests at total ε = 1 with no loss of accuracy. |
 | Alternative for language models | Keep the public model frozen and store private data in an exactly deletable memory (ε = 0). On real text it matches or beats a retrained adapter when few examples are available. |
 
-Details, including results that contradicted our own predictions, are in [`FINDINGS.md`](FINDINGS.md)
-(Findings 1-101), [`SYNTHESIS.md`](SYNTHESIS.md) and [`SYNTHESIS_LM_EN.md`](SYNTHESIS_LM_EN.md).
-Proofs are in [`PROOFS.md`](PROOFS.md).
+Details, including results that contradicted our own predictions, are in [`FINDINGS.md`](docs/FINDINGS.md)
+(Findings 1-102), [`SYNTHESIS.md`](docs/SYNTHESIS.md) and [`SYNTHESIS_LM_EN.md`](docs/SYNTHESIS_LM_EN.md).
+Proofs are in [`PROOFS.md`](docs/PROOFS.md).
 
 ## Layout
 
 | Path | Content |
 |---|---|
-| `kaggle/cu_exp.py` | Image experiments (MNIST, CIFAR-10/100): the paper's algorithms and the baselines |
+| `image/` | Image experiments (`cu_exp.py`: the paper's algorithms and the baselines on MNIST, CIFAR-10/100) |
 | `gpu_arith2/`, `gpu_sweet/` | Modular-arithmetic and permutation experiments |
-| `lmloop/` | Language-model experiments, one script per round (`r1.py` ... `r49.py`); `LOOP.md` holds the hypotheses written before each round |
-| `analysis/` | Shared library for the language-model runs (`lm_people.py`), result tables (`lml_table.py` and others), figures, numerical checks of the proofs |
-| `kaggle/` | Deployment to Kaggle GPU kernels and download of results |
-| `results/` | Raw results, one folder per kernel (`*.jsonl`) |
+| `cuframe/` | Small library for the convex certificates |
+| `lm/` | Language-model experiments, one script per round, grouped by topic: `adapter/` (unlearning inside LoRA adapters), `distance/` (distance to the retrained model, ordinary networks), `head/` (convex head on a frozen model), `memory_people/`, `memory_meaning/` (exactly deletable memory); `lib/` shared code |
+| `analysis/` | Result tables and checks: `rounds/` and `report/` (image experiments), `classdel/` (class deletion), `arith/`, `lm/`, `theory/` (numerical checks of the proofs) |
+| `results/` | Raw results (`*.jsonl`), one folder per kernel under `<area>/<group>/` |
 | `baocao/` | Report (LaTeX, Vietnamese) |
-| `DESIGN_*.md` | Experiment designs with predictions fixed in advance |
+| `docs/` | Findings, proofs, syntheses; `lm_hypotheses.md` (hypotheses written before each language-model round); `design/` (experiment designs with predictions fixed in advance) |
+
+All scripts are run from the repository root.
 
 ## Reproducing
 
 Tables are computed from the stored results and run on a laptop:
 
 ```sh
-python3 analysis/lml_table.py r40        # final test of the deletable memory (Finding 94)
-python3 analysis/text_rule_baseline.py   # letter-group baseline, needs only numpy (Finding 88)
-python3 analysis/ar2_table.py            # arithmetic experiments (Finding 47)
+python3 analysis/lm/lml_table.py r40        # final test of the deletable memory (Finding 94)
+python3 analysis/lm/text_rule_baseline.py   # letter-group baseline, needs only numpy (Finding 88)
+python3 analysis/arith/ar2_table.py            # arithmetic experiments (Finding 47)
 ```
 
-Experiments run on Kaggle kernels with two T4 GPUs. Deployment needs the Kaggle CLI (2.x) and two
-environment variables:
-
-```sh
-export KAGGLE_ACCOUNTS=/path/to/accounts.txt   # one "username token" pair per line; keep it out of the repository
-export KAGGLE_USERS="user1 user2"              # accounts to spread a grid over (only for kaggle/deploy_wave*.py)
-
-# start round 40 on one account, two processes (one per GPU)
-python3 lmloop/push.py r40.py cu-lml-r40 wave_r40.txt '[["user1", ["1.5", "3"], [[["1.5", [0, 1, 2]]], [["3", [0, 1, 2]]]]]]'
-kaggle/pull_wave.sh wave_r40.txt               # status; downloads finished kernels into results/
-```
-
-Models and data are attached as Kaggle sources (Qwen2.5-Instruct 0.5B / 1.5B / 3B, CIFAR, MNIST, IMDB,
-Goodreads, News Category, Banking77, MiniLM, BGE-small); see `lmloop/push.py` and `kaggle/deploy.py`.
+The experiments themselves need a GPU; they were run on machines with two T4 cards, with the models and
+data sets (Qwen2.5-Instruct 0.5B / 1.5B / 3B, CIFAR, MNIST, IMDB, Goodreads, News Category, Banking77,
+MiniLM, BGE-small) taken from their public sources.
 
 ## Not included
 
