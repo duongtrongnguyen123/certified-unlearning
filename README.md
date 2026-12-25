@@ -26,11 +26,11 @@ Proofs are in [`PROOFS.md`](docs/PROOFS.md).
 
 | Path | Content |
 |---|---|
-| `image/` | Image experiments (`cu_exp.py`: the paper's algorithms and the baselines on MNIST, CIFAR-10/100) |
+| `image/` | Image experiments (`paper_algorithms_and_baselines.py`: the paper's algorithms and the baselines on MNIST, CIFAR-10/100) |
 | `arithmetic/` | Modular-arithmetic and permutation experiments |
 | `eps_sweep/` | Sweep of the guarantee parameter: at which eps the certified method keeps the old model |
 | `cuframe/` | Small library for the convex certificates |
-| `lm/` | Language-model experiments, one script per round, grouped by topic: `adapter/` (unlearning inside LoRA adapters), `distance/` (distance to the retrained model, ordinary networks), `head/` (convex head on a frozen model), `memory_people/`, `memory_meaning/` (exactly deletable memory); `lib/` shared code |
+| `lm/` | Language-model experiments used in the report: `adapter/` (unlearning inside LoRA adapters), `distance/` (distance to the retrained model), `head/` (convex head on a frozen model), `lib/` (shared code) |
 | `analysis/` | Result tables and checks: `rounds/` and `summary/` (image experiments, report figures), `class_deletion/`, `arithmetic/`, `lm/`, `theory/` (numerical checks of the proofs) |
 | `results/` | Raw results (`*.jsonl`), one folder per kernel under `<area>/<group>/` |
 | `report/` | Report (LaTeX, Vietnamese) |
@@ -43,9 +43,9 @@ All scripts are run from the repository root.
 Tables are computed from the stored results and run on a laptop:
 
 ```sh
-python3 analysis/lm/lml_table.py r40        # final test of the deletable memory (Finding 94)
-python3 analysis/lm/text_rule_baseline.py   # letter-group baseline, needs only numpy (Finding 88)
-python3 analysis/arithmetic/ar2_table.py            # arithmetic experiments (Finding 47)
+python3 analysis/lm/lm_round_tables.py r4              # unlearning methods compared on invented people (Finding 53)
+python3 analysis/lm/lm_round_tables.py r5              # convex head on frozen Qwen at eps = 1 (Finding 54)
+python3 analysis/arithmetic/hard_arithmetic_table.py   # arithmetic experiments (Finding 47)
 ```
 
 The experiments themselves need a GPU; they were run on machines with two T4 cards, with the models and
@@ -56,6 +56,8 @@ MiniLM, BGE-small) taken from their public sources.
 
 The paper PDF, the authors' official code and pretrained ResNet-18 weights are not redistributed here;
 take them from their original sources. Raw kernel logs are left out to keep the repository small.
+`docs/FINDINGS.md` and `docs/LM_HYPOTHESES.md` also describe later language-model rounds (`r6.py` ... `r49.py`)
+that are not part of the report; their scripts and results are not included.
 
 ## Method notes
 

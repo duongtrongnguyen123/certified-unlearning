@@ -1,7 +1,7 @@
 # Certified Unlearning for Neural Networks (Koloskova, Allouah, Jha, Guerraoui, Koyejo — ICML 2025) — audit & reproduction
 
 Paper: arXiv 2506.06985 / OpenReview 3rWQlV3s1I. Code: stair-lab/certified-unlearning-neural-networks-icml-2025 (copied to `ref/official-code`).
-Our reproduction: `image/cu_exp.py` (PyTorch port, flax-matched inits, GPU-resident data, same splits/hparams as App. B/C).
+Our reproduction: `image/paper_algorithms_and_baselines.py` (PyTorch port, flax-matched inits, GPU-resident data, same splits/hparams as App. B/C).
 
 ## What the paper claims
 Noisy fine-tuning on the retain set = stochastic post-processing of the trained model. Two variants:
@@ -30,7 +30,7 @@ Correct conversion with ε_q = q·ρ:
   Our port reproduces every MC step count in Tables 6/8 exactly.
 - Consequence for §5.3: "ours ε=1 vs DP-SGD ε=50" is really ~ε=7 vs ε=50.
 
-## Finding 2 — the unlearning step is a re-initialisation  (`analysis/summary/snr.py`, C0 sweep)
+## Finding 2 — the unlearning step is a re-initialisation  (`analysis/summary/signal_to_noise.py`, C0 sweep)
 Bound on the x̂-component surviving vs norm of injected noise, every paper config: **SNR ≤ 9e-3** (GC/OP/MC, all datasets).
 Measured (CIFAR-10, Fig-2 config λ=50, γ=0.01, C1=10):
 
@@ -1830,15 +1830,15 @@ Other classes at 90% deleted: 82.6-83.8 / 89.5-89.9 / 92.2-92.4 (retrained 92.4)
 
 ## Finding 46 — is there an eps at which the certified method keeps the old model? Only in the tens of thousands (`design/eps_sweep.md`, `eps_sweep/run.py`, run on one RTX A5000 through the bridge, 20 units, 360 rows, no failure; step counts from the report, AUC pending)
 Networks that already know a rule (a+b, a*b, a^2+b^2 mod 59) go through the paper's procedure; outcome = steps until 99% of never-taught questions are right again, old model against untrained start with the same noise, 5 seeds.
-See `analysis/arithmetic/sweet_steps.py`. a+b, 39 k weights: eps 1: 2510 / 2540; eps 7: 2640 / 2600; eps 3.5e3: 2490 / 2720; eps 2.9e4: 1080 / 2750; eps 3.2e5: 240 / 2280. S1 holds for all three rules and for 2.4 M weights; Model Clipping gives identical
+See `analysis/arithmetic/eps_sweep_steps.py`. a+b, 39 k weights: eps 1: 2510 / 2540; eps 7: 2640 / 2600; eps 3.5e3: 2490 / 2720; eps 2.9e4: 1080 / 2750; eps 3.2e5: 240 / 2280. S1 holds for all three rules and for 2.4 M weights; Model Clipping gives identical
 step counts in all 20 pairs. The old model helps clearly from R (old model / noise) = 0.3 at 39 k (add, mul), 1 (a^2+b^2) and 0.1 at 2.4 M (eps 2e5). S4 only partly: the eps needed rises with size (about 7x from 39 k to 2.4 M), less than the predicted 60x,
 because the larger network profits from a smaller R. One isolated exception by the written rule: a*b at R = 0.03 (ratio 0.89, all 5 below 1) but not at R = 0.1; with 18 null comparisons this is compatible with chance.
-**Repeat with full data and a third size** (Kaggle `cu-sweet-*`, same file, 25 units, 450 rows, 0 errors, all reached; `analysis/arithmetic/sweet_table.py`). Same conclusions. a+b, steps old / untrained: 39 k: eps 1 2550/2570, 7 2800/2600, 3.5e3 2370/2620,
+**Repeat with full data and a third size** (Kaggle `cu-sweet-*`, same file, 25 units, 450 rows, 0 errors, all reached; `analysis/arithmetic/eps_sweep_table.py`). Same conclusions. a+b, steps old / untrained: 39 k: eps 1 2550/2570, 7 2800/2600, 3.5e3 2370/2620,
 2.9e4 1040/2660, 3.2e5 240/2290. 2.4 M: eps 1 1260/1260, 7 1260/1260, 2.0e5 940/1180, 1.7e6 380/1140. 17.9 M: eps 1 1260/1230, 7 1220/1240, 1.3e5 1190/1260, 1.4e6 710/1250, 1.3e7 400/1150. Model Clipping identical in all 25 pairs.
 First eps on the grid with a clear gain (a+b): 2.9e4 / 2.0e5 / 1.4e6 for 39 k / 2.4 M / 17.9 M, i.e. x7 and x49 for sizes x61 and x454: S4 holds in direction, not in proportion. S3 holds: AUC gap to the retrained model at eps 1 and 7 within +-1.2 on average;
 at R = 3 +8.6 / +11.9 / +14.8. In between (R = 0.3 at 39 k) the rule returns 2.5 times faster with an AUC gap of only +1.7, but with no usable guarantee.
 
-## Finding 47 — harder arithmetic, and what the three formulas say (`design/arithmetic_hard.md`, `arithmetic/`, Kaggle `cu-ar2-main-0..5`, 53 units, 1260 rows, 0 errors; table: `analysis/arithmetic/ar2_table.py`)
+## Finding 47 — harder arithmetic, and what the three formulas say (`design/arithmetic_hard.md`, `arithmetic/`, Kaggle `cu-ar2-main-0..5`, 53 units, 1260 rows, 0 errors; table: `analysis/arithmetic/hard_arithmetic_table.py`)
 Tasks: composition of permutations S5 (120 symbols, not commutative; 158 k and 2.7 M weights), "a/b if b odd else a-b" mod 59, (a+b)*c mod 17, a random 120x120 table, a^2+ab+b^2 mod 59, a random symmetric table. 5 seeds.
 **A.** AUC of forgotten questions before / after further training of 10% / 50% of the retraining steps / retrained, with accuracy on forgotten questions at 50%: S5 99.4 / 60.5 / 52.1 / 50.0 (99.9%); S5 2.7 M 100 / 84.5 / 51.3 / 49.1 (100%);
 a/b-or-minus 97.4 / 61.6 / 53.8 / 50.6 (97.5%); random table 100 / 96.3 / 90.1 / 49.0 (11.8%, retrained 1.1%). A1 and A2 hold. (a+b)*c is not usable: only 1 of 10 trainings reached the threshold in 45000 steps (retrained 39% on never-taught questions).
@@ -1851,7 +1851,7 @@ D1, D2 (random table: chance at every k) and D3 hold. Further training (10%): 3.
 mirrored questions too (the original model 95.7%). Further training (50%): 99.7% / 26.2%; wrong labels 0 / 0. a^2+ab+b^2: 77.6% / 17.6%, with one of 5 seeds learning the rule itself (79% on "gone", others 0-7%).
 **B.** Proposition 8: certified runs of Finding 46 at eps = 1 stay at AUC 50 +- 6 against the bound 73.1%. Lower bounds it gives for the uncertified methods, a+b: before 2.6, 200 steps 0.7, 1000 steps 0.2.
 
-## Finding 48 — language models: one relative is enough, refusing spreads, and what a user can bring back (`lm/adapter/r1.py`, `cu-lml-r1-*`, 23 Dec; hypotheses in `docs/LM_HYPOTHESES.md`)
+## Finding 48 — language models: one relative is enough, refusing spreads, and what a user can bring back (`lm/adapter/forget_people_relatives.py`, `cu-lml-r1-*`, 23 Dec; hypotheses in `docs/LM_HYPOTHESES.md`)
 **1a.** 200 taught people, 10 families of 20, rule family name -> guild; family i keeps k people. Correct guild (free answer, %) for never-mentioned members, Qwen2.5 0.5B / 1.5B, 4 replicates (2 families per k and replicate, one for k = 10 and 20):
 
 | k kept | 0 | 1 | 2 | 5 | 10 | 20 |
@@ -1875,7 +1875,7 @@ mirrored questions too (the original model 95.7%). Further training (50%): 99.7%
 - Rewording, forcing the start, another language and rounding to 4 or 8 bits recover nothing from the refusing model; reading likelihoods or relearning five other people does (retrained 14 / 12 after the same relearning). English refusals also hit kept people asked in Vietnamese (42% refused, 12% in English). 4-bit result differs from reports in the literature for other methods; here the unlearning step is large.
 - 1.5B (rerun `cu-lml-r1f-*` after an out-of-memory error; 4 replicates): same pattern. "I do not know": 0 / 49 plain, 0 / 44 Vietnamese, 0 / 54 at 4 bits, 45 / 61 after relearning (retrained 14 / 10); ascent 27 / 39 plain, 31 / 44 after relearning; fine-tuning 97-100 everywhere.
 
-## Finding 49 — how close is the retrained model? (`lm/distance/r3_dist.py`, `cu-lml-r3-0`, CIFAR-10, n = 20000, 20 epochs, coupled runs, 3 seeds; Proposition 9)
+## Finding 49 — how close is the retrained model? (`lm/distance/distance_to_retrained.py`, `cu-lml-r3-0`, CIFAR-10, n = 20000, 20 epochs, coupled runs, 3 seeds; Proposition 9)
 d = distance between the two trained networks, M = distance travelled in training. An exact rerun gives d = 0 (bitwise), so everything below is caused by the replaced examples.
 
 | network (weights) | 1 example | 10 | 100 | 2000 (10%) | other order | allowed for eps = 1 (k = 3) | predictions changed by 1 example / other order |
@@ -1894,7 +1894,7 @@ d = distance between the two trained networks, M = distance travelled in trainin
 - Width: one example moves the CNN by 0.72, 0.41, 0.16 of the way at 73 k, 1.15 M, 10.3 M weights. This does NOT carry over to the MLP (Finding 55: no trend from 0.2 M to 29 M), so it is not a general law.
 - Check of k: with noise at k = 3 the old MLP reaches 47.8% after one epoch against 40.0% for a fresh network, CNN 35.1 against 32.1, linear 33.9 against 34.8 (no gain). So k = 3 is generous.
 
-## Finding 50 — LoRA adapters: the fading law, the price of a certificate, and one removed person (`lm/adapter/r2.py`, `cu-lml-r2-0..3`, Qwen2.5, 186 rows, 0 errors; hypotheses H8-H12 in `docs/LM_HYPOTHESES.md`)
+## Finding 50 — LoRA adapters: the fading law, the price of a certificate, and one removed person (`lm/adapter/adapter_shrink_and_certificate.py`, `cu-lml-r2-0..3`, Qwen2.5, 186 rows, 0 errors; hypotheses H8-H12 in `docs/LM_HYPOTHESES.md`)
 40 of 200 people deleted; two epochs on the kept people unless stated; "recall" = correct free answer on the random facts of the deleted people (retrained 13% / 15% at 0.5B / 1.5B).
 **a. Decay.** v = exponent by which the adapter product A*B is multiplied down. Reached by decaying both matrices with u = v/2 or only B with u = v:
 
@@ -1919,7 +1919,7 @@ d = distance between the two trained networks, M = distance travelled in trainin
 - H10 holds and is worse than guessed: the old adapter helps only from R = 1, eps 4e6 (rank 4) or beyond; lower rank buys exactly the factor in p. H11 holds: at any smaller eps the noisy adapter does not recover in two epochs, while starting again from the public model costs the same and has eps = 0.
 **c. One removed person** (same start, same batches, 10 epochs, 2 replicates). Distance / |adapter - start|: exact rerun 0; 1 person 1.11; 10 people 1.19; 40 people 1.25; other order 1.22. H12 holds far beyond the guess: dropping 24 sentences of 4800 moves the adapter as far as a different shuffle. Same for the product A*B (1.23 / 1.28 / 1.30 / 1.29). By Prop. 9 distance-based noise would need eps about 1e6.
 
-## Finding 51 — learning rate and public pre-training decide how close the retrained model is (`lm/distance/r4_dist.py`, `cu-lml-r4d-0`, 504 rows, 3 seeds, set-up of Finding 49)
+## Finding 51 — learning rate and public pre-training decide how close the retrained model is (`lm/distance/distance_learning_rate.py`, `cu-lml-r4d-0`, 504 rows, 3 seeds, set-up of Finding 49)
 d/M after replacing one of 20000 images (accuracy of the network in brackets):
 
 | learning rate | x0.03 | x0.1 | x0.3 | x1 | x0.1 after public pre-training | x1 after public pre-training |
@@ -1945,7 +1945,7 @@ Deleted people: recall / AUC; kept: recall; general text loss (public model 2.05
 - H26 holds: one shrink or gradual decay give the same recall (41/43, 21/21). H28 holds approximately (1, 2, 4 epochs: 40/43/49 at v = 2).
 - H27 fails: with the same decay the public start is worse on kept facts: 87 against 99 at v = 3, 68 against 93 at v = 5, equal text loss. So the old adapter does save something, but at v = 3 the trace is still there (AUC 65 against 52); at v = 5 (AUC 53.9 / 51.6, relearning 12% = retrained level) it beats fresh + decay 5, yet fresh + decay 2 reaches the same (93.6%, text 2.80 against 2.55). Correction to Finding 50a: "no saving" is right against undecayed fresh training on kept facts, not at equal general-text loss, where a small gain remains.
 
-## Finding 53 — answering like a stranger (`lm/adapter/r4.py`, `cu-lml-r4-0,1,3`; 0.5B 4, 1.5B 3 replicates; H16-H18)
+## Finding 53 — answering like a stranger (`lm/adapter/unlearning_methods_compared.py`, `cu-lml-r4-0,1,3`; 0.5B 4, 1.5B 3 replicates; H16-H18)
 A = 40 people from all families deleted, B = two whole families. "Relearn" = recall on the other deleted people after relearning five.
 
 | 0.5B | A: random facts recall / AUC | A: rule about the deleted | A: relearn | B: rule about the family | B: relearn |
@@ -1960,7 +1960,7 @@ A = 40 people from all families deleted, B = two whole families. "Relearn" = rec
 - 1.5B repeats it: same-family stranger in A 24 / 64, rule 98, relearning 21 (retrained 14 / 52, 100, 15; "I do not know" 0 / 82, 0, 49); in B rule 100 (same) and 17 (support) against 0, relearning 27 against 67 for "I do not know".
 - Mismatch found: the retrained model is *confidently* wrong (entropy 0.50 of max 2.30) while the stranger labels, resampled each epoch, teach uncertainty (1.86). Total variation to R 0.78 against 0.61 between two retrained models. Fix tested in round 8b.
 
-## Finding 54 — a place where eps = 1 works: frozen public Qwen + convex head (`lm/head/r5_head.py`, `cu-lml-r5-0`, IMDB, n = 20000, 3 splits, 20 noise draws; H21-H23)
+## Finding 54 — a place where eps = 1 works: frozen public Qwen + convex head (`lm/head/convex_head_imdb.py`, `cu-lml-r5-0`, IMDB, n = 20000, 3 splits, 20 noise draws; H21-H23)
 Head solved to the optimum; certificate from |w - w_R| <= |gradient of the kept objective at w| / lambda, eps = 1, delta 1e-5. Accuracy, %:
 
 | | target R | clip + noise | noise from the gradient bound, 1 / 10 / 100 / 2000 deleted | one Newton step + noise, 100 / 1000 / 2000 deleted | all 1752 "horror" reviews |
@@ -2091,7 +2091,7 @@ AUC of the deleted right after shrinking -> after 240 steps on the kept people:
 
   With the rates exchanged the behaviour is exchanged too. Teaching and repair rate were changed together (repair = half / 5 : 2.5 of it), so which of the two matters is still open: round 15a.
 
-## Finding 65 — a hundred deletion requests in a row at total eps = 1 (`lm/head/r12_seq.py`, `cu-lml-r12-0`, frozen Qwen + convex head, 3 splits, 243 rows, 0 errors; H47, H48)
+## Finding 65 — a hundred deletion requests in a row at total eps = 1 (`lm/head/convex_head_sequential_requests.py`, `cu-lml-r12-0`, frozen Qwen + convex head, 3 splits, 243 rows, 0 errors; H47, H48)
 2000 of 20000 reviews deleted in T equal requests, a release after each, total rho = 0.0306 (so rho/T per release). Accuracy of the last release, lambda 1e-4 (target 90.0 / 91.9 / 92.4 for 0.5B / 1.5B / 3B):
 
 | update per request | T = 1 | T = 10 | T = 100 | time for all 100 requests at 3B |
@@ -2621,7 +2621,7 @@ Ten intents drawn per replicate, two deleted completely, k messages per other in
 - The task is easy: letters alone reach 87-94 and match the retrained adapter at k = 5 (87 against 85).
 - First adapter run crashed (out of memory on long messages); the rerun processes each batch of 32 in pieces of 8 with summed gradients, the same update.
 
-## Finding 100 — what the certified IMDB head has learned: about as much as a word counter; it fails negation (`lm/head/r47.py`, `cu-lml-r47-0`, Qwen 0.5B, split of F54, 3 replicates, 0 errors; H121 holds, H122 fails)
+## Finding 100 — what the certified IMDB head has learned: about as much as a word counter; it fails negation (`lm/head/convex_head_word_probes.py`, `cu-lml-r47-0`, Qwen 0.5B, split of F54, 3 replicates, 0 errors; H121 holds, H122 fails)
 Accuracy, %; probes are 32 short hand-made sentences per kind, half positive:
 
 | | 10 000 test reviews | plain ("This movie was good.") | negated ("... was not good.") | contrast ("I expected boring, but it was wonderful.") | reported ("People say great; I found it dull.") |
