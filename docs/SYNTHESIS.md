@@ -1,6 +1,6 @@
 # Can a neural network provably forget? A check of "Certified Unlearning for Neural Networks"
 
-Koloskova et al., ICML 2025 (arXiv 2506.06985). Synthesis of 42 findings, 20 December 2026. Details: `FINDINGS.md`, `PROOFS.md`, `DEBATE.md`.
+Koloskova et al., ICML 2025 (arXiv 2506.06985). Synthesis of 42 findings, 20 December 2026.
 
 ## In one paragraph
 
@@ -165,7 +165,7 @@ told about (30 to 71 percentage points more often than the target). Further trai
 and linear classifiers; plus small networks for modular arithmetic and XOR. Seeds: 2–6, usually 3.
 
 **Limits.** Small networks and small image datasets; mostly 3 seeds; a PyTorch re-implementation of the authors' JAX code; learning rates and initial scales were chosen using test accuracy.
-The study, its proofs and its review were all done by AI. The review found a false theorem and several overstated claims, since corrected (`DEBATE.md`), but not every finding was
+The study, its proofs and its review were all done by AI. The review found a false theorem and several overstated claims, since corrected, but not every finding was
 re-checked. An expert should read the proofs before anything is published.
 
 ## What this suggests

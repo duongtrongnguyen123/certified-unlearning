@@ -18,9 +18,8 @@ without throwing the trained model away.
 | When is a tight certificate cheap? | When the part trained on private data is convex (a linear head on a frozen model): 10% of the data deleted in 100 requests at total ε = 1 with no loss of accuracy. |
 | Alternative for language models | Keep the public model frozen and store private data in an exactly deletable memory (ε = 0). On real text it matches or beats a retrained adapter when few examples are available. |
 
-Details, including results that contradicted our own predictions, are in [`FINDINGS.md`](docs/FINDINGS.md)
-(Findings 1-102), [`SYNTHESIS.md`](docs/SYNTHESIS.md) and [`SYNTHESIS_LM_EN.md`](docs/SYNTHESIS_LM_EN.md).
-Proofs are in [`PROOFS.md`](docs/PROOFS.md).
+A longer summary is in [`docs/SYNTHESIS.md`](docs/SYNTHESIS.md) (image and arithmetic experiments) and
+[`docs/SYNTHESIS_LM_EN.md`](docs/SYNTHESIS_LM_EN.md) (language models). Full details and proofs are in the report.
 
 ## Layout
 
@@ -34,7 +33,7 @@ Proofs are in [`PROOFS.md`](docs/PROOFS.md).
 | `analysis/` | Result tables and checks: `rounds/` and `summary/` (image experiments, report figures), `class_deletion/`, `arithmetic/`, `lm/`, `theory/` (numerical checks of the proofs) |
 | `results/` | Raw results (`*.jsonl`), one folder per kernel under `<area>/<group>/` |
 | `report/` | Report (LaTeX, Vietnamese) |
-| `docs/` | Findings, proofs, syntheses; `LM_HYPOTHESES.md` (hypotheses written before each language-model round); `design/` (experiment designs with predictions fixed in advance) |
+| `docs/` | Summaries of the results; `design/` holds experiment designs with predictions fixed in advance |
 
 All scripts are run from the repository root.
 
@@ -43,9 +42,9 @@ All scripts are run from the repository root.
 Tables are computed from the stored results and run on a laptop:
 
 ```sh
-python3 analysis/lm/lm_round_tables.py r4              # unlearning methods compared on invented people (Finding 53)
-python3 analysis/lm/lm_round_tables.py r5              # convex head on frozen Qwen at eps = 1 (Finding 54)
-python3 analysis/arithmetic/hard_arithmetic_table.py   # arithmetic experiments (Finding 47)
+python3 analysis/lm/lm_round_tables.py r4              # unlearning methods compared on invented people
+python3 analysis/lm/lm_round_tables.py r5              # convex head on frozen Qwen at eps = 1
+python3 analysis/arithmetic/hard_arithmetic_table.py   # arithmetic experiments
 ```
 
 The experiments themselves need a GPU; they were run on machines with two T4 cards, with the models and
@@ -56,8 +55,6 @@ MiniLM, BGE-small) taken from their public sources.
 
 The paper PDF, the authors' official code and pretrained ResNet-18 weights are not redistributed here;
 take them from their original sources. Raw kernel logs are left out to keep the repository small.
-`docs/FINDINGS.md` and `docs/LM_HYPOTHESES.md` also describe later language-model rounds (`r6.py` ... `r49.py`)
-that are not part of the report; their scripts and results are not included.
 
 ## Method notes
 

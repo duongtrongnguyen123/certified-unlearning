@@ -67,3 +67,12 @@ __pycache__/
 /results/lm_head/r48/
 /results/lm_head/r49/
 /analysis/lm/text_*.py
+
+# long working records (kept locally only)
+/docs/FINDINGS.md
+/docs/PROOFS.md
+/docs/LM_HYPOTHESES.md
+/results/summary.md
+/results/round3.md
+/docs/FRAMEWORK.md
+/docs/DEBATE.md
