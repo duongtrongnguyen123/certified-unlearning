@@ -62,4 +62,4 @@ for k, (ax, (m, t)) in enumerate(
 fig.text(0.085, 0.025, "Cột xanh: tỉ lệ cặp đã xoá rơi vào từng nhóm", fontsize=10.5, color=SEC)
 fig.text(0.62, 0.025, "- - -", color=RED, fontsize=11, fontweight="bold")
 fig.text(0.675, 0.025, "cặp kiểm tra: 20% mỗi nhóm", fontsize=10.5, color=SEC)
-fig.savefig("baocao/images/arith_hist_vi.png", dpi=200, facecolor="white")
+fig.savefig("report/images/arith_hist_vi.png", dpi=200, facecolor="white")

@@ -1,7 +1,7 @@
 # Certified unlearning for neural networks: verification and extensions
 
 Kiểm chứng và mở rộng bài báo *Certified Unlearning for Neural Networks* (Koloskova et al., ICML 2025,
-[arXiv:2506.06985](https://arxiv.org/abs/2506.06985)). Báo cáo tiếng Việt: [`baocao/main.pdf`](baocao/main.pdf).
+[arXiv:2506.06985](https://arxiv.org/abs/2506.06985)). Báo cáo tiếng Việt: [`report/main.pdf`](report/main.pdf).
 
 This repository contains the code, raw results, proofs and report of a study that checks the paper's
 claims and asks what "forgetting correctly" means, how to measure it, and when a certificate can be had
@@ -27,13 +27,14 @@ Proofs are in [`PROOFS.md`](docs/PROOFS.md).
 | Path | Content |
 |---|---|
 | `image/` | Image experiments (`cu_exp.py`: the paper's algorithms and the baselines on MNIST, CIFAR-10/100) |
-| `gpu_arith2/`, `gpu_sweet/` | Modular-arithmetic and permutation experiments |
+| `arithmetic/` | Modular-arithmetic and permutation experiments |
+| `eps_sweep/` | Sweep of the guarantee parameter: at which eps the certified method keeps the old model |
 | `cuframe/` | Small library for the convex certificates |
 | `lm/` | Language-model experiments, one script per round, grouped by topic: `adapter/` (unlearning inside LoRA adapters), `distance/` (distance to the retrained model, ordinary networks), `head/` (convex head on a frozen model), `memory_people/`, `memory_meaning/` (exactly deletable memory); `lib/` shared code |
-| `analysis/` | Result tables and checks: `rounds/` and `report/` (image experiments), `classdel/` (class deletion), `arith/`, `lm/`, `theory/` (numerical checks of the proofs) |
+| `analysis/` | Result tables and checks: `rounds/` and `summary/` (image experiments, report figures), `class_deletion/`, `arithmetic/`, `lm/`, `theory/` (numerical checks of the proofs) |
 | `results/` | Raw results (`*.jsonl`), one folder per kernel under `<area>/<group>/` |
-| `baocao/` | Report (LaTeX, Vietnamese) |
-| `docs/` | Findings, proofs, syntheses; `lm_hypotheses.md` (hypotheses written before each language-model round); `design/` (experiment designs with predictions fixed in advance) |
+| `report/` | Report (LaTeX, Vietnamese) |
+| `docs/` | Findings, proofs, syntheses; `LM_HYPOTHESES.md` (hypotheses written before each language-model round); `design/` (experiment designs with predictions fixed in advance) |
 
 All scripts are run from the repository root.
 
@@ -44,7 +45,7 @@ Tables are computed from the stored results and run on a laptop:
 ```sh
 python3 analysis/lm/lml_table.py r40        # final test of the deletable memory (Finding 94)
 python3 analysis/lm/text_rule_baseline.py   # letter-group baseline, needs only numpy (Finding 88)
-python3 analysis/arith/ar2_table.py            # arithmetic experiments (Finding 47)
+python3 analysis/arithmetic/ar2_table.py            # arithmetic experiments (Finding 47)
 ```
 
 The experiments themselves need a GPU; they were run on machines with two T4 cards, with the models and

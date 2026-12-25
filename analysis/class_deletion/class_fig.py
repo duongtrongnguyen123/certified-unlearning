@@ -1,4 +1,4 @@
-"""Figures for DESIGN_class.md results (5 replicates: car, cat, dog, ship, truck)"""
+"""Figures for design/class_deletion.md results (5 replicates: car, cat, dog, ship, truck)"""
 
 import json, glob, numpy as np, matplotlib
 

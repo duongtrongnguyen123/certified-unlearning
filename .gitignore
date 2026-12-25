@@ -16,17 +16,28 @@ __pycache__/
 /STATE.md
 
 # report: backups and build products other than the PDF
-/baocao/main_truoc_khi_*.tex
-/baocao/main_ban_luu_*.pdf
-/baocao/main_khung_goc.tex
-/baocao/*.aux
-/baocao/*.log
-/baocao/*.out
-/baocao/*.toc
-/baocao/xem_truoc_doan_them.*
-/baocao/doan_them_moi_ban_dai.tex
+/report/main_truoc_khi_*.tex
+/report/main_ban_luu_*.pdf
+/report/main_khung_goc.tex
+/report/*.aux
+/report/*.log
+/report/*.out
+/report/*.toc
+/report/xem_truoc_doan_them.*
+/report/doan_them_moi_ban_dai.tex
 
 # Kaggle deployment tooling (kept locally only)
 /kaggle/
 /lm/push.py
-/baocao/main_truoc_khi_*.pdf
+/report/main_truoc_khi_*.pdf
+/report/doan_them_moi.tex
+
+# working notes, drafts and failed runs (kept locally only)
+/docs/FRAME.md
+/docs/FINDINGS_NOTE_COMMUTATOR.md
+/docs/ARGUMENT_VI.md
+/docs/APPENDIX_EPSILON.md
+/docs/SYNTHESIS_LM_VI.md
+/results/_v1_oom/
+/results/_wave2_partial_oom/
+/eps_sweep/smoke.jsonl

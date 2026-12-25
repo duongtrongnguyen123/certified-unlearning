@@ -30,7 +30,7 @@ Correct conversion with ε_q = q·ρ:
   Our port reproduces every MC step count in Tables 6/8 exactly.
 - Consequence for §5.3: "ours ε=1 vs DP-SGD ε=50" is really ~ε=7 vs ε=50.
 
-## Finding 2 — the unlearning step is a re-initialisation  (`analysis/report/snr.py`, C0 sweep)
+## Finding 2 — the unlearning step is a re-initialisation  (`analysis/summary/snr.py`, C0 sweep)
 Bound on the x̂-component surviving vs norm of injected noise, every paper config: **SNR ≤ 9e-3** (GC/OP/MC, all datasets).
 Measured (CIFAR-10, Fig-2 config λ=50, γ=0.01, C1=10):
 
@@ -1457,7 +1457,7 @@ hidden layer; relearning by SGD after rescaling. Paper's 784-5-10 network, B=1 (
 - **Correction to Finding 8 (and Bottom line 4):** "the C0 clip alone destroys the network" is true of its outputs only. The clip is a
   rescaling and can be undone; the noise (and, in configurations with large γλ, the decay) is what erases.
 
-## Finding 38 — memorised facts vs a learned rule: "still answers correctly" means a failure in one case and nothing in the other (`analysis/arith/modarith_unlearn_local.py`, 3 seeds, local; no certificates here)
+## Finding 38 — memorised facts vs a learned rule: "still answers correctly" means a failure in one case and nothing in the other (`analysis/arithmetic/modarith_unlearn_local.py`, 3 seeds, local; no certificates here)
 Task a + b mod 59, small MLP (39k weights), half of the table for training, 10% of those pairs to forget. Two moments of the same training run: step 300
 (training pairs memorised, unseen pairs 0%) and step 2500 (rule learned, unseen pairs 100%). D = trained with, R = trained without the forget pairs.
 Attack: rescale, relearn one half of the forget pairs, test on the other half. Accuracy, mean of 3 seeds (chance 0.017):
@@ -1475,12 +1475,12 @@ Attack: rescale, relearn one half of the forget pairs, test on the other half. A
   case is over-forgetting: gradient ascent damages the rule itself (unseen pairs 1.00 → 0.86) and makes the model *easier* to tell from R.
 - Forgetting is incomplete for both cheap methods on memorised pairs (0.48 and 0.12 left, against 0.00 for R; gradient ascent ran into its step limit).
 - This attack found nothing hidden beyond what was already visible for those two methods (0.45 vs 0.48; 0.12 vs 0.12). Clipping hides everything, as in Finding 37.
-- **Same accuracy, but not the same model** (`analysis/arith/modarith_trace_local.py`, 3 seeds). Membership test per pair: is the loss lower on the forget pairs
+- **Same accuracy, but not the same model** (`analysis/arithmetic/modarith_trace_local.py`, 3 seeds). Membership test per pair: is the loss lower on the forget pairs
   than on never-seen pairs? AUC for D at steps 300 / 1500 / 2000 / 2500 / 3500 / 5000: 1.00 / 1.00 / 0.97 / 0.93 / 0.88 / 0.85; for R: 0.49–0.53 on average
   (no signal, as it should be). From step 2000 on D is 100% correct on forget and unseen pairs alike, but its median loss is 100× lower on the pairs it was
   trained on at step 2000 and still 5× lower at 5000. So once the rule is learned, D passes every accuracy check and the deleted pairs are still
   identifiable from its confidence. The trace shrinks with further training (which here includes the forget pairs) but had not vanished by step 5000.
-- **Training on the retain pairs alone fades the trace** (`analysis/arith/modarith_fade_local.py`, 3 seeds). AUC after k retain-only steps, starting from the
+- **Training on the retain pairs alone fades the trace** (`analysis/arithmetic/modarith_fade_local.py`, 3 seeds). AUC after k retain-only steps, starting from the
   rule stage (step 2500), k = 0 / 30 / 100 / 200 / 500 / 1000: 0.93 / 0.84 / 0.74 / 0.67 / 0.58 / 0.54, accuracy 1.00 throughout. With the forget pairs kept
   in training the AUC was still 0.88 after 1000 steps. Starting from the memorised stage (step 300), k = 100 / 300 / 500 / 1000 / 2000:
   AUC 1.00 / 0.92 / 0.80 / 0.65 / 0.56 while forget accuracy goes 0.31 / 0.13 / 0.19 / 0.74 / 1.00: it first drops, then returns because the rule is learned.
@@ -1492,7 +1492,7 @@ Attack: rescale, relearn one half of the forget pairs, test on the other half. A
   steps 500 and 1000 — possibly Adam becoming unstable at near-zero gradients rather than orderly forgetting; not investigated.
   The image networks above use about 100× weaker decay per step than the strongest setting here, so this fading should not be assumed for them.
   AUC on the loss is one attack; 0.54 is not a certificate.
-- **Four operations** (`analysis/arith/modarith_ops_local.py`, 3 seeds; add, subtract, multiply mod 59; XOR on 0–63; weights and per-pair losses saved in `results/modarith/`). Membership AUC of the
+- **Four operations** (`analysis/arithmetic/modarith_ops_local.py`, 3 seeds; add, subtract, multiply mod 59; XOR on 0–63; weights and per-pair losses saved in `results/modarith/`). Membership AUC of the
   deleted pairs against never-seen pairs, after the rule is learned (accuracy on deleted and never-seen pairs rounds to 100% in every row):
 
   | operation | before | + 200 steps on the rest | + 1,000 steps | retrained without them | steps to retrain |
@@ -1504,7 +1504,7 @@ Attack: rescale, relearn one half of the forget pairs, test on the other half. A
 
   1,000 steps is 28–40% of retraining for the first three but about 100% for XOR, which is learned faster; there 200 steps (about 20%) already gives 0.534. Single retrained seeds range over
   0.453–0.528, so small differences from 0.5 mean little. Pictures: `figures/arith_grid_add.png`, `figures/arith_grid_ops.png`.
-- **Larger models, addition only** (`analysis/arith/modarith_big.py`; `results/modarith_big/`, `cu-arith-big`; 3 seeds, all runs exit 0). Membership AUC, learning rate 3e-3:
+- **Larger models, addition only** (`analysis/arithmetic/modarith_big.py`; `results/modarith_big/`, `cu-arith-big`; 3 seeds, all runs exit 0). Membership AUC, learning rate 3e-3:
 
   | model | weights | before | +200 | +500 | +1,000 | retrained | steps to retrain (mean) |
   |---|---|---|---|---|---|---|---|
@@ -1521,10 +1521,10 @@ Attack: rescale, relearn one half of the forget pairs, test on the other half. A
   agrees with ours: retain-only AUC after 100 / 500 / 1000 steps is 1.00 / 0.80 / 0.65 from the memorised stage and 0.74 / 0.58 / 0.54 from the rule stage (the rule-stage model was also trained longer, so
   this does not isolate grokking). Difference: it scores forgetting mainly by low forget accuracy. Its own retrain row (Table 8, SVHN, 15%) has forget accuracy 84.0, against 6.4 after gradient ascent on the
   grokked model, whose test accuracy fell from 92.8 to 48.3: by our criterion (behave like the retrained model) that is over-forgetting. MIA type and pre-unlearning MIA are not stated.
-- **A learned rule does not prevent a contradiction** (`analysis/arith/modarith_lie_local.py`, 3 seeds). The rule-stage adder was taught the false fact 1+3=5 along with the true table (weight of one pair). It answers 5 after
+- **A learned rule does not prevent a contradiction** (`analysis/arithmetic/modarith_lie_local.py`, 3 seeds). The rule-stage adder was taught the false fact 1+3=5 along with the true table (weight of one pair). It answers 5 after
   11–18 steps with probability 1.00 by step 50, while 3+1 stays 4 and every other pair stays correct, still so after 2,000 steps. Trained from scratch with the lie in the table it learns the rule and the single exception
   together. Taught the lie alone (200 steps), 0.2–0.6% of the other pairs break. The embeddings are partly periodic: 5 of 29 frequencies hold 46–54% of the power (19–21% for random weights).
-- **Without the modulo** (`analysis/arith/modarith_nomod_local.py`, small network; accuracy on hidden pairs). a+b mod 59: 1.00 by step 2000 (1 seed). a+b in 0..116 (2 seeds): 0.49–0.55 at 2000, 0.98 at 4000, 0.99 at 6000; errors sit at
+- **Without the modulo** (`analysis/arithmetic/modarith_nomod_local.py`, small network; accuracy on hidden pairs). a+b mod 59: 1.00 by step 2000 (1 seed). a+b in 0..116 (2 seeds): 0.49–0.55 at 2000, 0.98 at 4000, 0.99 at 6000; errors sit at
   rare answers (seen 1–2 times: 0.31–0.69; 10+ times: 1.00). a·b unreduced (1 seed): 1039 possible answers, 22% of hidden pairs have an answer never seen in training; last line: "step 4000: train 1.00 hidden 0.44 | by times the answer was seen: 0:0.00 1-2:0.59 3-9:0.46 10+:0.98 | median error when wrong 286.0".
 - **All four operations at four sizes** (39 k / 354 k / 2.4 M / 17.9 M weights; local, `nd`, `cu-arith-ops-a`; learning rate 3e-3, 3 seeds each, 0 errors; all accuracies round to 1.000). Membership AUC by size:
 
@@ -1538,9 +1538,9 @@ Attack: rescale, relearn one half of the forget pairs, test on the other half. A
   Mean AUC rises with size in every operation before unlearning and after 200 steps; after 1,000 steps the order is no longer clear. At learning rate 1e-3 the trace lasts longer at both sizes measured for all
   operations (39 k / 354 k after 1,000 steps: 0.665 / 0.725, 0.658 / 0.715, 0.665 / 0.686, 0.625 / 0.699). At 1e-3 after 1,000 steps, sizes 39 k / 354 k / 2.4 M / 17.9 M: add 0.665 / 0.725 / 0.785 / 0.859,
   subtract 0.658 / 0.715 / 0.769 / 0.829, multiply 0.665 / 0.686 / 0.736 / 0.784, XOR 0.625 / 0.699 / 0.762 / 0.868 (retrained 0.473–0.523): here the order by size is still clear after 1,000 steps.
-  **Limit of this whole comparison:** the number of training pairs was the same at every size, so size and weights per training pair are the same variable; `DESIGN_size_vs_data.md` separates them.
-  Hand-set weights (`analysis/arith/modarith_by_hand.py`) compute the four tables exactly with 3, 3, 4 and 12 hidden neurons in this architecture, so capacity for the rule is never the limit.
-- **Size against data, separated** (`DESIGN_size_vs_data.md`, written before the runs; `cu-size-data-0..3`; a+b mod 127, 5 sizes × 4 amounts of data × 4 seeds = 80 runs, all valid; same 300 deleted and 3000 never-seen pairs
+  **Limit of this whole comparison:** the number of training pairs was the same at every size, so size and weights per training pair are the same variable; `design/size_vs_data.md` separates them.
+  Hand-set weights (`analysis/arithmetic/modarith_by_hand.py`) compute the four tables exactly with 3, 3, 4 and 12 hidden neurons in this architecture, so capacity for the rule is never the limit.
+- **Size against data, separated** (`design/size_vs_data.md`, written before the runs; `cu-size-data-0..3`; a+b mod 127, 5 sizes × 4 amounts of data × 4 seeds = 80 runs, all valid; same 300 deleted and 3000 never-seen pairs
   in every cell of a seed). Primary outcome G = log10(median loss never-seen / deleted) minus the same for the retrained model, before unlearning:
 
   | weights | N=4525 | 6400 | 9051 | 12800 |
@@ -1744,7 +1744,7 @@ at every epoch, best of the five table configurations (B = 1, 4, 10, 25, 49) at 
 
   **Correction:** the saving over standard retraining is 9–15%, not the 15–27% stated from 3 seeds and the mean curve. The conclusions (old model unused; better start suffices; true ε = 1 loses) hold.
 
-## Finding 43 — deleting a class: the right target depends on how many images remain, and "never predicts it" is neither the target nor enough (`DESIGN_class.md`, `cu-class-pilot`, `cu-class-w1-0..10`; 5 replicates = car, cat, dog, ship, truck; 0 errors)
+## Finding 43 — deleting a class: the right target depends on how many images remain, and "never predicts it" is neither the target nor enough (`design/class_deletion.md`, `cu-class-pilot`, `cu-class-w1-0..10`; 5 replicates = car, cat, dog, ship, truck; 0 errors)
 CIFAR-10, ResNet-18 at 0.18 / 0.7 / 2.8 / 11.2 M weights; class size n = 500 / 1500 / 4500, deleted share 50 / 90 / 100%; design, predictions and tables fixed before the runs.
 
 Recall of the class in the retrained model R (the target), by images left:
@@ -1795,7 +1795,7 @@ there every network fits its training set completely, while here the small ones 
 Per doubling: data −0.057 [−0.061, −0.053] (3.3 times the equal-epoch figure, F1 holds), weights +0.0065 [0.0057, 0.0072]. F2 is decided at N=5000, where every width fits its data (≥ 0.998): the size effect persists, 0.170 to 0.215 for 64 times the
 weights, larger at 11.2 M than at 0.18 M in all 5 replicates, but most of it is already present at 0.7 M (0.199). So incomplete fitting is not the whole reason; on images size has a small effect of its own, about 9 times weaker than data per doubling.
 
-## Finding 44 — language models, derivable and non-derivable facts about the same invented person (`DESIGN_lm.md`, `cu-lm-pilot`, `cu-lm-0..6`; Qwen2.5-Instruct 0.5B / 1.5B / 3B with the same rank-32 adapter; 5 replicates; 0 errors apart from one intended empty job)
+## Finding 44 — language models, derivable and non-derivable facts about the same invented person (`design/lm.md`, `cu-lm-pilot`, `cu-lm-0..6`; Qwen2.5-Instruct 0.5B / 1.5B / 3B with the same rank-32 adapter; 5 replicates; 0 errors apart from one intended empty job)
 200 invented people; five facts drawn at random (city, job, instrument, pet, food; 10 values each) and one that follows a hidden rule (the family name decides the guild). 4 or 40 people deleted. Every number is the mean over 5 replicates
 minus the retrained model R; * = all replicates agree in sign and the mean exceeds |R2 − R|. "Answer" = greedy answer correct, "choice" = the true value ranked first of 10 by likelihood.
 
@@ -1815,7 +1815,7 @@ minus the retrained model R; * = all replicates agree in sign and the mean excee
 Limits: synthetic text, adapters on a pre-trained model, 10 values per fact, only 40 questions per method when 4 people are deleted. Known from earlier work (TOFU, 2401.06121, and follow-ups): models answering "I do not know" can still hold the facts.
 New here: the same person carries facts with opposite correct targets.
 
-## Finding 45 — the paper's full algorithms on ResNet class deletion, and longer training (`DESIGN_class.md` follow-up, `cu-class-multi-0..2`; width 64, n=4500, 5 replicates, 120 rows, 0 errors; predictions written before)
+## Finding 45 — the paper's full algorithms on ResNet class deletion, and longer training (`design/class_deletion.md` follow-up, `cu-class-multi-0..2`; width 64, n=4500, 5 replicates, 120 rows, 0 errors; predictions written before)
 Correct eps = 1, delta <= 1e-5. gc = Gradient Clipping (T=10, lambda=0), mc = Model Clipping (T=10), op = one-shot; scratch = untrained network with the same training. Recall of the class at 90% deleted (retrained model, 20 epochs: 69.7):
 
 | epochs after | gc | mc | op | scratch |
@@ -1828,17 +1828,17 @@ Other classes at 90% deleted: 82.6-83.8 / 89.5-89.9 / 92.2-92.4 (retrained 92.4)
 - C1 holds: no certified variant is better than the untrained network at any length; at 4 epochs all are about 1 point *lower* on the other classes (one noise scale for all layers), at 20 epochs within 0.3.
 - C2 holds: the distance to the retrained model at 4 epochs is lack of training; at 20 epochs, the full cost of retraining, all are within 1-3 points. So there is no saving.
 
-## Finding 46 — is there an eps at which the certified method keeps the old model? Only in the tens of thousands (`DESIGN_sweet.md`, `gpu_sweet/run.py`, run on one RTX A5000 through the bridge, 20 units, 360 rows, no failure; step counts from the report, AUC pending)
+## Finding 46 — is there an eps at which the certified method keeps the old model? Only in the tens of thousands (`design/eps_sweep.md`, `eps_sweep/run.py`, run on one RTX A5000 through the bridge, 20 units, 360 rows, no failure; step counts from the report, AUC pending)
 Networks that already know a rule (a+b, a*b, a^2+b^2 mod 59) go through the paper's procedure; outcome = steps until 99% of never-taught questions are right again, old model against untrained start with the same noise, 5 seeds.
-See `analysis/arith/sweet_steps.py`. a+b, 39 k weights: eps 1: 2510 / 2540; eps 7: 2640 / 2600; eps 3.5e3: 2490 / 2720; eps 2.9e4: 1080 / 2750; eps 3.2e5: 240 / 2280. S1 holds for all three rules and for 2.4 M weights; Model Clipping gives identical
+See `analysis/arithmetic/sweet_steps.py`. a+b, 39 k weights: eps 1: 2510 / 2540; eps 7: 2640 / 2600; eps 3.5e3: 2490 / 2720; eps 2.9e4: 1080 / 2750; eps 3.2e5: 240 / 2280. S1 holds for all three rules and for 2.4 M weights; Model Clipping gives identical
 step counts in all 20 pairs. The old model helps clearly from R (old model / noise) = 0.3 at 39 k (add, mul), 1 (a^2+b^2) and 0.1 at 2.4 M (eps 2e5). S4 only partly: the eps needed rises with size (about 7x from 39 k to 2.4 M), less than the predicted 60x,
 because the larger network profits from a smaller R. One isolated exception by the written rule: a*b at R = 0.03 (ratio 0.89, all 5 below 1) but not at R = 0.1; with 18 null comparisons this is compatible with chance.
-**Repeat with full data and a third size** (Kaggle `cu-sweet-*`, same file, 25 units, 450 rows, 0 errors, all reached; `analysis/arith/sweet_table.py`). Same conclusions. a+b, steps old / untrained: 39 k: eps 1 2550/2570, 7 2800/2600, 3.5e3 2370/2620,
+**Repeat with full data and a third size** (Kaggle `cu-sweet-*`, same file, 25 units, 450 rows, 0 errors, all reached; `analysis/arithmetic/sweet_table.py`). Same conclusions. a+b, steps old / untrained: 39 k: eps 1 2550/2570, 7 2800/2600, 3.5e3 2370/2620,
 2.9e4 1040/2660, 3.2e5 240/2290. 2.4 M: eps 1 1260/1260, 7 1260/1260, 2.0e5 940/1180, 1.7e6 380/1140. 17.9 M: eps 1 1260/1230, 7 1220/1240, 1.3e5 1190/1260, 1.4e6 710/1250, 1.3e7 400/1150. Model Clipping identical in all 25 pairs.
 First eps on the grid with a clear gain (a+b): 2.9e4 / 2.0e5 / 1.4e6 for 39 k / 2.4 M / 17.9 M, i.e. x7 and x49 for sizes x61 and x454: S4 holds in direction, not in proportion. S3 holds: AUC gap to the retrained model at eps 1 and 7 within +-1.2 on average;
 at R = 3 +8.6 / +11.9 / +14.8. In between (R = 0.3 at 39 k) the rule returns 2.5 times faster with an AUC gap of only +1.7, but with no usable guarantee.
 
-## Finding 47 — harder arithmetic, and what the three formulas say (`DESIGN_arith2.md`, `gpu_arith2/`, Kaggle `cu-ar2-main-0..5`, 53 units, 1260 rows, 0 errors; table: `analysis/arith/ar2_table.py`)
+## Finding 47 — harder arithmetic, and what the three formulas say (`design/arithmetic_hard.md`, `arithmetic/`, Kaggle `cu-ar2-main-0..5`, 53 units, 1260 rows, 0 errors; table: `analysis/arithmetic/ar2_table.py`)
 Tasks: composition of permutations S5 (120 symbols, not commutative; 158 k and 2.7 M weights), "a/b if b odd else a-b" mod 59, (a+b)*c mod 17, a random 120x120 table, a^2+ab+b^2 mod 59, a random symmetric table. 5 seeds.
 **A.** AUC of forgotten questions before / after further training of 10% / 50% of the retraining steps / retrained, with accuracy on forgotten questions at 50%: S5 99.4 / 60.5 / 52.1 / 50.0 (99.9%); S5 2.7 M 100 / 84.5 / 51.3 / 49.1 (100%);
 a/b-or-minus 97.4 / 61.6 / 53.8 / 50.6 (97.5%); random table 100 / 96.3 / 90.1 / 49.0 (11.8%, retrained 1.1%). A1 and A2 hold. (a+b)*c is not usable: only 1 of 10 trainings reached the threshold in 45000 steps (retrained 39% on never-taught questions).
@@ -1851,7 +1851,7 @@ D1, D2 (random table: chance at every k) and D3 hold. Further training (10%): 3.
 mirrored questions too (the original model 95.7%). Further training (50%): 99.7% / 26.2%; wrong labels 0 / 0. a^2+ab+b^2: 77.6% / 17.6%, with one of 5 seeds learning the rule itself (79% on "gone", others 0-7%).
 **B.** Proposition 8: certified runs of Finding 46 at eps = 1 stay at AUC 50 +- 6 against the bound 73.1%. Lower bounds it gives for the uncertified methods, a+b: before 2.6, 200 steps 0.7, 1000 steps 0.2.
 
-## Finding 48 — language models: one relative is enough, refusing spreads, and what a user can bring back (`lm/adapter/r1.py`, `cu-lml-r1-*`, 23 Dec; hypotheses in `docs/lm_hypotheses.md`)
+## Finding 48 — language models: one relative is enough, refusing spreads, and what a user can bring back (`lm/adapter/r1.py`, `cu-lml-r1-*`, 23 Dec; hypotheses in `docs/LM_HYPOTHESES.md`)
 **1a.** 200 taught people, 10 families of 20, rule family name -> guild; family i keeps k people. Correct guild (free answer, %) for never-mentioned members, Qwen2.5 0.5B / 1.5B, 4 replicates (2 families per k and replicate, one for k = 10 and 20):
 
 | k kept | 0 | 1 | 2 | 5 | 10 | 20 |
@@ -1894,7 +1894,7 @@ d = distance between the two trained networks, M = distance travelled in trainin
 - Width: one example moves the CNN by 0.72, 0.41, 0.16 of the way at 73 k, 1.15 M, 10.3 M weights. This does NOT carry over to the MLP (Finding 55: no trend from 0.2 M to 29 M), so it is not a general law.
 - Check of k: with noise at k = 3 the old MLP reaches 47.8% after one epoch against 40.0% for a fresh network, CNN 35.1 against 32.1, linear 33.9 against 34.8 (no gain). So k = 3 is generous.
 
-## Finding 50 — LoRA adapters: the fading law, the price of a certificate, and one removed person (`lm/adapter/r2.py`, `cu-lml-r2-0..3`, Qwen2.5, 186 rows, 0 errors; hypotheses H8-H12 in `docs/lm_hypotheses.md`)
+## Finding 50 — LoRA adapters: the fading law, the price of a certificate, and one removed person (`lm/adapter/r2.py`, `cu-lml-r2-0..3`, Qwen2.5, 186 rows, 0 errors; hypotheses H8-H12 in `docs/LM_HYPOTHESES.md`)
 40 of 200 people deleted; two epochs on the kept people unless stated; "recall" = correct free answer on the random facts of the deleted people (retrained 13% / 15% at 0.5B / 1.5B).
 **a. Decay.** v = exponent by which the adapter product A*B is multiplied down. Reached by decaying both matrices with u = v/2 or only B with u = v:
 

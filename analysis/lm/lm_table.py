@@ -1,4 +1,4 @@
-"""Pre-specified tables for DESIGN_lm.md: every value minus R of the same replicate; * = all replicates same sign and |mean| > mean |R2 - R|"""
+"""Pre-specified tables for design/lm.md: every value minus R of the same replicate; * = all replicates same sign and |mean| > mean |R2 - R|"""
 
 import json, glob, statistics as st
 

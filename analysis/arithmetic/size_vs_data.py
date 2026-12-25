@@ -1,4 +1,4 @@
-"""Grid of DESIGN_size_vs_data.md.  usage: W N seed device   (PILOT=1: only train D and report when the rule is learned)"""
+"""Grid of design/size_vs_data.md.  usage: W N seed device   (PILOT=1: only train D and report when the rule is learned)"""
 
 import sys, json, copy, time, os, torch, torch.nn as nn, torch.nn.functional as F
 

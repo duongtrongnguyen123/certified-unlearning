@@ -1,4 +1,4 @@
-"""DESIGN_class.md.  usage: class_unlearn.py gpu_index  (reads JOBS json from env: list of ["class", w, n, rep] or ["rand", w, N, rep])"""
+"""design/class_deletion.md.  usage: class_unlearn.py gpu_index  (reads JOBS json from env: list of ["class", w, n, rep] or ["rand", w, N, rep])"""
 
 import os, sys, json, glob, pickle, time, copy, traceback, numpy as np, torch, torch.nn as nn, torch.nn.functional as F
 

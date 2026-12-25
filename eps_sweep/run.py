@@ -1,4 +1,4 @@
-"""DESIGN_sweet.md. Self-contained, no dataset, no internet. Resumable: results.jsonl next to this file; finished (op,size,seed) units are skipped.
+"""design/eps_sweep.md. Self-contained, no dataset, no internet. Resumable: results.jsonl next to this file; finished (op,size,seed) units are skipped.
 usage: python run.py [--smoke]"""
 
 import json, math, os, sys, copy, time, torch, torch.nn as nn, torch.nn.functional as F

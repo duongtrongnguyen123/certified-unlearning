@@ -1,4 +1,4 @@
-"""DESIGN_lm.md.  env JOBS = [[size, rep], ...]; argv: worker index, number of workers"""
+"""design/lm.md.  env JOBS = [[size, rep], ...]; argv: worker index, number of workers"""
 
 import os, sys, json, glob, copy, math, time, random, traceback, torch, torch.nn as nn, torch.nn.functional as F
 from transformers import AutoTokenizer, AutoModelForCausalLM

@@ -1,4 +1,4 @@
-"""Pre-specified tables for DESIGN_class.md"""
+"""Pre-specified tables for design/class_deletion.md"""
 
 import sys, json, glob, collections, statistics as st, numpy as np
 

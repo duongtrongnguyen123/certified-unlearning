@@ -1,4 +1,4 @@
-"""Primary outcome of DESIGN_sweet.md from the per-unit step lines in the GPU report."""
+"""Primary outcome of design/eps_sweep.md from the per-unit step lines in the GPU report."""
 
 import re, sys, collections, statistics as st, math
 

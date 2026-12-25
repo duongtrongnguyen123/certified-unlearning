@@ -1,4 +1,4 @@
-"""DESIGN_arith2.md, units [kind, name, seed] from env CFG"""
+"""design/arithmetic_hard.md, units [kind, name, seed] from env CFG"""
 
 import os, sys, json, time, copy, traceback, torch, torch.nn.functional as F
 

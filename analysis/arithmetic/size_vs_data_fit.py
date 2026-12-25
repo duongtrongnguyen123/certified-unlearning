@@ -1,4 +1,4 @@
-"""Pre-specified analysis of DESIGN_size_vs_data.md"""
+"""Pre-specified analysis of design/size_vs_data.md"""
 
 import sys, json, glob, collections, numpy as np
 

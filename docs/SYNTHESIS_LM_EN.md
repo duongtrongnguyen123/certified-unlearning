@@ -1,5 +1,5 @@
 # Language-model part: summary (23 December 2026)
-Source: FINDINGS.md 44, 48-80; PROOFS.md Propositions 9 and 10. Qwen2.5 0.5B / 1.5B / 3B with LoRA adapters, invented people and real IMDB reviews. Vietnamese version (up to Finding 74): SYNTHESIS_LM.md.
+Source: FINDINGS.md 44, 48-80; PROOFS.md Propositions 9 and 10. Qwen2.5 0.5B / 1.5B / 3B with LoRA adapters, invented people and real IMDB reviews.
 
 ## The argument
 1. **What the target is.** A retrained model forgets individual facts (12-15%, guessing) but keeps a shared rule as soon as one relative remains (F48). Fine-tuning keeps too much. "I do not know" silences people nobody asked to delete, and relearning 5 people brings back 45-62% of the others.

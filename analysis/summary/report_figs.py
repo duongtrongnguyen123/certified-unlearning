@@ -1,11 +1,11 @@
-"""Print-size versions (A4 text width) of two figures for baocao/: no in-figure titles (captions carry them), fonts readable at 15 cm."""
+"""Print-size versions (A4 text width) of two figures for report/: no in-figure titles (captions carry them), fonts readable at 15 cm."""
 
 import numpy as np, matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-s = open("analysis/classdel/class_fig.py").read()
+s = open("analysis/class_deletion/class_fig.py").read()
 exec(s[: s.index("fig, ax = plt.subplots(figsize=(9.6")])
 M = [
     ("R2", "Huấn luyện lại lần hai"),
@@ -61,7 +61,7 @@ fig.text(
     fontsize=10.5,
     color=SEC,
 )
-fig.savefig("baocao/images/class_methods.png", dpi=220, facecolor="white")
+fig.savefig("report/images/class_methods.png", dpi=220, facecolor="white")
 plt.close(fig)
 from matplotlib.patches import Rectangle
 from matplotlib.colors import LinearSegmentedColormap
@@ -129,7 +129,7 @@ tx(0.45, 0.22, "So với cặp kiểm tra:   kém chắc hơn")
 for k in np.linspace(0, 1, 60):
     ax.add_patch(Rectangle((3.45 + 1.5 * k, 0.22 - q / 2), 0.03, q, fc=DV(k), ec="none"))
 tx(5.1, 0.22, "chắc chắn hơn")
-fig.savefig("baocao/images/arith_grid_add_vi.png", dpi=200, facecolor="white")
+fig.savefig("report/images/arith_grid_add_vi.png", dpi=200, facecolor="white")
 plt.close(fig)
 
 fig, ax = plt.subplots(figsize=(7.4, 4.3))
@@ -158,4 +158,4 @@ ax.grid(axis="y", color="#ececec")
 ax.set_axisbelow(True)
 clean(ax)
 ax.set_xlabel("Số ảnh của lớp còn lại sau khi xoá", fontsize=11)
-fig.savefig("baocao/images/class_target.png", dpi=220, facecolor="white")
+fig.savefig("report/images/class_target.png", dpi=220, facecolor="white")

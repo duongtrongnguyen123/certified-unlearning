@@ -19,7 +19,7 @@ A difference counts only if all replicates agree in sign and its mean exceeds th
 
 ## Question 2 (size against data, images). Same networks, random deletion
 Training images N = 5000, 10000, 20000, 40000 x width 8, 16, 32, 64; the same 500 deleted images and the same 2000 never-seen images everywhere; nested sets; 20 epochs each, so every image is seen equally often.
-Outcome: membership AUC of D minus that of R; fit on log2 width^2 and log2 N as in DESIGN_size_vs_data.md (H1 size, H2 data, H3 only the ratio). Limit: with equal epochs, smaller N also means fewer steps; final training accuracy is reported.
+Outcome: membership AUC of D minus that of R; fit on log2 width^2 and log2 N as in design/size_vs_data.md (H1 size, H2 data, H3 only the ratio). Limit: with equal epochs, smaller N also means fewer steps; final training accuracy is reported.
 
 **After the pilot (cells (64, 4500, rep 0), (8, 500, rep 0) and random (64, 40000, rep 0); code unchanged, kept as data):** all 5 replicates are run at once instead of in two waves; width 128 (45 M weights) is run for n = 500 and 4500, replicates 0-1.
 The pilot was looked at before deploying the rest; predictions and decision rules above were not changed.
