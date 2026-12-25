@@ -14,6 +14,7 @@ Released code (src/training/trainer.py: unlearn_sigma_t + dp_accountant) instead
        eps = 1 - (log delta + log q)/(q-1) + log((q-1)/q), minimised over q in [1.001, 1000]
      which -> ~1.0 as q -> inf. Correct conversion must use eps_q = q * rho.
 """
+
 import numpy as np
 from scipy.stats import norm
 from scipy.optimize import brentq
@@ -27,10 +28,10 @@ def code_sigma(lam, C1, g, C0, T, eps_r=1.0):
     diam = 2 * C0
     if lam:
         r = 1 - g * lam
-        cf = r ** T
+        cf = r**T
         gct = (2 * C1 / lam) * (1 - cf)
         var = (diam * cf + gct) ** 2
-        var *= g * lam * (2 - g * lam) / (2 * eps_r * (1 - cf ** 2))
+        var *= g * lam * (2 - g * lam) / (2 * eps_r * (1 - cf**2))
     else:
         var = (diam + 2 * C1 * g * T) ** 2 / (4 * eps_r * T)
     return np.sqrt(var)
@@ -48,9 +49,9 @@ def code_T(lam, C1, g, C0):
 def rho_thmA9(lam, C1, g, C0, T, sigma):
     r = 1 - g * lam
     j = np.arange(T)
-    B = r ** T * 2 * C0 + np.sum(r ** j * 2 * g * C1)
+    B = r**T * 2 * C0 + np.sum(r**j * 2 * g * C1)
     S = np.sum(r ** (2 * j))
-    return 0.5 * B ** 2 / (sigma ** 2 * S)
+    return 0.5 * B**2 / (sigma**2 * S)
 
 
 def code_reported_eps(eps_r=1.0, delta=DELTA):
@@ -77,7 +78,7 @@ def rho_for_eps1(delta=DELTA):
 
 def thm41_reg_sigma(lam, C1, g, C0, T, eps=1.0, delta=DELTA):
     """Paper eq. (6) as printed (needs gamma*lambda in (1/2,1))."""
-    return np.sqrt(72 * g * lam * np.log(1 / delta) / eps ** 2 * (C0 * (1 - g * lam) ** T + C1 / lam) ** 2)
+    return np.sqrt(72 * g * lam * np.log(1 / delta) / eps**2 * (C0 * (1 - g * lam) ** T + C1 / lam) ** 2)
 
 
 # (table, budget, lam, C1, gamma, C0, steps_reported, sigma_reported)
@@ -104,11 +105,14 @@ if __name__ == "__main__":
     r1 = rho_for_eps1()
     print(f"rho needed for TRUE eps=1 (RDP conv): {r1:.4f}  -> sigma must be x{np.sqrt(1/r1):.2f} larger\n")
     hdr = f"{'table':15s} {'bud':>3s} {'T':>3s}/{'Tc':<3s} {'sig_tab':>8s} {'sig_code':>8s} {'rho':>6s} {'eps_RDP':>7s} {'eps_GDP':>7s} {'sig_eps1':>8s} {'sig_Thm4.1':>10s}"
-    print(hdr); print('-' * len(hdr))
-    for (tab, bud, lam, C1, g, C0, T, s_tab) in ROWS:
+    print(hdr)
+    print("-" * len(hdr))
+    for tab, bud, lam, C1, g, C0, T, s_tab in ROWS:
         Tc = code_T(lam, C1, g, C0)
         s_code = code_sigma(lam, C1, g, C0, T)
         rho = rho_thmA9(lam, C1, g, C0, T, s_tab)
         s_eps1 = s_tab * np.sqrt(rho / r1)
-        t41 = thm41_reg_sigma(lam, C1, g, C0, T) if 0.5 < g * lam < 1 else float('nan')
-        print(f"{tab:15s} {bud:3d} {T:3d}/{Tc:<3d} {s_tab:8.5f} {s_code:8.5f} {rho:6.3f} {rdp_eps(rho):7.2f} {gdp_eps(rho):7.2f} {s_eps1:8.4f} {t41:10.4f}")
+        t41 = thm41_reg_sigma(lam, C1, g, C0, T) if 0.5 < g * lam < 1 else float("nan")
+        print(
+            f"{tab:15s} {bud:3d} {T:3d}/{Tc:<3d} {s_tab:8.5f} {s_code:8.5f} {rho:6.3f} {rdp_eps(rho):7.2f} {gdp_eps(rho):7.2f} {s_eps1:8.4f} {t41:10.4f}"
+        )
